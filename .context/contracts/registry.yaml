@@ -3,55 +3,55 @@ path_base: repository_root
 contracts:
   - id: l0_nano_service_core
     authority:
-      - packages/youversion_sdk/lib/src/core/nano_service.dart
-      - packages/youversion_sdk/lib/src/core/youversion_config.dart
-      - packages/youversion_sdk/lib/src/core/youversion_transport.dart
-      - packages/youversion_sdk/lib/src/core/http_youversion_transport.dart
-      - packages/youversion_sdk/lib/src/core/youversion_exception.dart
-      - packages/youversion_sdk/lib/src/core/youversion_pagination.dart
+      - packages/youversion_platform_sdk/lib/src/core/nano_service.dart
+      - packages/youversion_platform_sdk/lib/src/core/youversion_config.dart
+      - packages/youversion_platform_sdk/lib/src/core/youversion_transport.dart
+      - packages/youversion_platform_sdk/lib/src/core/http_youversion_transport.dart
+      - packages/youversion_platform_sdk/lib/src/core/youversion_exception.dart
+      - packages/youversion_platform_sdk/lib/src/core/youversion_pagination.dart
     implementation:
-      - packages/youversion_sdk/lib/core.dart
-      - packages/youversion_sdk/lib/src/core/json_parsers.dart
-      - packages/youversion_sdk/lib/src/core/scripture_models.dart
-      - packages/youversion_sdk/lib/src/core/video_models.dart
+      - packages/youversion_platform_sdk/lib/core.dart
+      - packages/youversion_platform_sdk/lib/src/core/json_parsers.dart
+      - packages/youversion_platform_sdk/lib/src/core/scripture_models.dart
+      - packages/youversion_platform_sdk/lib/src/core/video_models.dart
     consumers:
-      - packages/youversion_sdk/lib/src/client/youversion_client.dart
+      - packages/youversion_platform_sdk/lib/src/client/youversion_client.dart
       - packages/youversion_mfe_bridge/lib/src/youversion_mfe_host.dart
     verification:
-      - packages/youversion_sdk/test/core_test.dart
-      - packages/youversion_sdk/test/client_composition_test.dart
+      - packages/youversion_platform_sdk/test/core_test.dart
+      - packages/youversion_platform_sdk/test/client_composition_test.dart
 
   - id: l1_youversion_domain_services
     authority:
-      - packages/youversion_sdk/lib/youversion_sdk.dart
+      - packages/youversion_platform_sdk/lib/youversion_platform_sdk.dart
     implementation:
-      - packages/youversion_sdk/lib/src/services/services_registry.dart
-      - packages/youversion_sdk/lib/data_exchange.dart
-      - packages/youversion_sdk/lib/apps.dart
-      - packages/youversion_sdk/lib/permissions.dart
-      - packages/youversion_sdk/lib/bibles.dart
-      - packages/youversion_sdk/lib/audio_bibles.dart
-      - packages/youversion_sdk/lib/highlights.dart
-      - packages/youversion_sdk/lib/notes.dart
-      - packages/youversion_sdk/lib/search.dart
-      - packages/youversion_sdk/lib/verse_of_the_day.dart
-      - packages/youversion_sdk/lib/images.dart
-      - packages/youversion_sdk/lib/videos.dart
-      - packages/youversion_sdk/lib/fonts.dart
-      - packages/youversion_sdk/lib/languages.dart
-      - packages/youversion_sdk/lib/licenses.dart
-      - packages/youversion_sdk/lib/organizations.dart
+      - packages/youversion_platform_sdk/lib/src/services/services_registry.dart
+      - packages/youversion_platform_sdk/lib/data_exchange.dart
+      - packages/youversion_platform_sdk/lib/apps.dart
+      - packages/youversion_platform_sdk/lib/permissions.dart
+      - packages/youversion_platform_sdk/lib/bibles.dart
+      - packages/youversion_platform_sdk/lib/audio_bibles.dart
+      - packages/youversion_platform_sdk/lib/highlights.dart
+      - packages/youversion_platform_sdk/lib/notes.dart
+      - packages/youversion_platform_sdk/lib/search.dart
+      - packages/youversion_platform_sdk/lib/verse_of_the_day.dart
+      - packages/youversion_platform_sdk/lib/images.dart
+      - packages/youversion_platform_sdk/lib/videos.dart
+      - packages/youversion_platform_sdk/lib/fonts.dart
+      - packages/youversion_platform_sdk/lib/languages.dart
+      - packages/youversion_platform_sdk/lib/licenses.dart
+      - packages/youversion_platform_sdk/lib/organizations.dart
     consumers:
-      - packages/youversion_sdk/lib/src/client/youversion_client.dart
-      - packages/youversion_sdk/lib/testing.dart
+      - packages/youversion_platform_sdk/lib/src/client/youversion_client.dart
+      - packages/youversion_platform_sdk/lib/testing.dart
       - packages/youversion_mfe_bridge/lib/src/youversion_mfe_host.dart
     verification:
-      - packages/youversion_sdk/test/bibles_and_audio_bibles_test.dart
-      - packages/youversion_sdk/test/user_resources_test.dart
-      - packages/youversion_sdk/test/media_search_metadata_test.dart
-      - packages/youversion_sdk/test/client_composition_test.dart
-      - packages/youversion_sdk/test/testing_fakes_test.dart
-      - packages/youversion_sdk/test/live_api_smoke_test.dart
+      - packages/youversion_platform_sdk/test/bibles_and_audio_bibles_test.dart
+      - packages/youversion_platform_sdk/test/user_resources_test.dart
+      - packages/youversion_platform_sdk/test/media_search_metadata_test.dart
+      - packages/youversion_platform_sdk/test/client_composition_test.dart
+      - packages/youversion_platform_sdk/test/testing_fakes_test.dart
+      - packages/youversion_platform_sdk/test/live_api_smoke_test.dart
 
   - id: l3_youversion_mfe_contract
     authority:
@@ -78,7 +78,7 @@ contracts:
     authority:
       - .context/contracts/youversion_openapi.lock.json
     implementation:
-      - packages/youversion_sdk/lib/src/services/services_registry.dart
+      - packages/youversion_platform_sdk/lib/src/services/services_registry.dart
       - tool/check_api_sync.dart
       - tool/src/openapi_scraper.dart
       - tool/src/api_diff.dart

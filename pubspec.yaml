@@ -1,5 +1,5 @@
 name: youversion_sdk_workspace
-description: Pure-Dart MFE / Nano-Service SDK workspace for the YouVersion Platform REST API.
+description: Unofficial pure-Dart MFE / Nano-Service SDK workspace for the YouVersion Platform REST API (not affiliated with YouVersion or Life.Church).
 version: 0.1.0
 publish_to: none
 repository: https://github.com/Milestones-Media-Group-LLC/youversion_sdk
@@ -9,7 +9,7 @@ environment:
 
 workspace:
   - contracts/youversion_contract
-  - packages/youversion_sdk
+  - packages/youversion_platform_sdk
   - packages/youversion_mfe_bridge
 
 dev_dependencies:

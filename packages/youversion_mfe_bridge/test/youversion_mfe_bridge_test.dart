@@ -6,8 +6,8 @@ import 'package:http/testing.dart';
 import 'package:test/test.dart';
 import 'package:youversion_contract/youversion_contract.dart';
 import 'package:youversion_mfe_bridge/youversion_mfe_bridge.dart';
-import 'package:youversion_sdk/testing.dart';
-import 'package:youversion_sdk/youversion_sdk.dart';
+import 'package:youversion_platform_sdk/testing.dart';
+import 'package:youversion_platform_sdk/youversion_platform_sdk.dart';
 
 void main() {
   group('YouVersionServiceScope', () {

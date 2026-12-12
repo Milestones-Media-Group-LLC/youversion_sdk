@@ -45,12 +45,12 @@ void _checkPureDartImports(Directory root, List<String> out) {
 
 void _checkCorePurity(Directory root, List<String> out) {
   _scanDartFiles(
-    Directory('${root.path}/packages/youversion_sdk/lib/src/core'),
+    Directory('${root.path}/packages/youversion_platform_sdk/lib/src/core'),
     (file, content) {
       for (final uri in _extractImportUris(content)) {
         final badPackage =
-            uri.startsWith('package:youversion_sdk/') &&
-            uri != 'package:youversion_sdk/core.dart';
+            uri.startsWith('package:youversion_platform_sdk/') &&
+            uri != 'package:youversion_platform_sdk/core.dart';
         if (uri.contains('services/') ||
             uri.contains('client/') ||
             badPackage) {
@@ -65,7 +65,7 @@ void _checkCorePurity(Directory root, List<String> out) {
 
 void _checkServiceIsolation(Directory root, List<String> out) {
   final servicesDir = Directory(
-    '${root.path}/packages/youversion_sdk/lib/src/services',
+    '${root.path}/packages/youversion_platform_sdk/lib/src/services',
   );
   if (!servicesDir.existsSync()) return;
   for (final domainDir in servicesDir.listSync().whereType<Directory>()) {
@@ -95,7 +95,7 @@ void _validateServiceImport(
 ) {
   final rel = _rel(root, file);
   if (uri.contains('/client/') ||
-      uri == 'package:youversion_sdk/youversion_sdk.dart') {
+      uri == 'package:youversion_platform_sdk/youversion_platform_sdk.dart') {
     out.add('INV-03 ($rel): L1 service "$domain" cannot import client "$uri".');
   }
   if (uri.startsWith('../') && !uri.startsWith('../../core/')) {
@@ -105,9 +105,9 @@ void _validateServiceImport(
       out.add('INV-03 ($rel): L1 service "$domain" cannot import "$uri".');
     }
   }
-  if (uri.startsWith('package:youversion_sdk/') &&
-      uri != 'package:youversion_sdk/core.dart' &&
-      uri != 'package:youversion_sdk/$domain.dart') {
+  if (uri.startsWith('package:youversion_platform_sdk/') &&
+      uri != 'package:youversion_platform_sdk/core.dart' &&
+      uri != 'package:youversion_platform_sdk/$domain.dart') {
     out.add('INV-03 ($rel): L1 service "$domain" cannot import "$uri".');
   }
 }
@@ -185,7 +185,7 @@ void _checkContractPurity(Directory root, List<String> out) {
     for (final uri in _extractImportUris(content)) {
       final forbidden =
           uri.startsWith('package:http/') ||
-          uri.startsWith('package:youversion_sdk/') ||
+          uri.startsWith('package:youversion_platform_sdk/') ||
           uri.startsWith('package:youversion_mfe_bridge/') ||
           uri.startsWith('package:flutter') ||
           uri == 'dart:ui';

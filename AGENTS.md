@@ -1,4 +1,4 @@
-# Agent Entrypoint — `youversion_sdk`
+# Agent Entrypoint — `youversion_platform_sdk`
 
 Canonical repository guidance lives in [`.context/`](.context/README.md).
 Start with [`.context/index.md`](.context/index.md), review the
@@ -11,10 +11,10 @@ in the [task board](.context/kanban/board.yaml).
 ## Core Architectural Invariants (`INV-01..INV-08`)
 
 - **`INV-01` (Pure Dart Everywhere):** Zero `package:flutter/` or `dart:ui` imports in `contracts/`, `packages/`, or `tool/`.
-- **`INV-02` (L0 Core Purity):** `packages/youversion_sdk/lib/src/core/` never imports `src/services/` or `src/client/`.
-- **`INV-03` (Strict L1 Nano-Service Isolation):** No file in `packages/youversion_sdk/lib/src/services/<domain>/` imports a sibling domain or `src/client/`.
+- **`INV-02` (L0 Core Purity):** `packages/youversion_platform_sdk/lib/src/core/` never imports `src/services/` or `src/client/`.
+- **`INV-03` (Strict L1 Nano-Service Isolation):** No file in `packages/youversion_platform_sdk/lib/src/services/<domain>/` imports a sibling domain or `src/client/`.
 - **`INV-04` (Exhaustive Sealed Contracts):** Every class implementing/extending `YouVersionIntent`, `YouVersionResult`, `YouVersionEvent`, or `YouVersionResolution` in `contracts/youversion_contract/lib/` is `sealed` or `final`.
-- **`INV-05` (Contract Purity):** `contracts/youversion_contract/` never imports `package:http/`, `package:youversion_sdk/`, `package:youversion_mfe_bridge/`, `package:flutter/`, or `dart:ui`.
+- **`INV-05` (Contract Purity):** `contracts/youversion_contract/` never imports `package:http/`, `package:youversion_platform_sdk/`, `package:youversion_mfe_bridge/`, `package:flutter/`, or `dart:ui`.
 - **`INV-06` (Workspace & Version Parity):** Root [`VERSION`](VERSION) matches `version:` in root [`pubspec.yaml`](pubspec.yaml) and every package `pubspec.yaml`; no root `lib/` or `test/`.
 - **`INV-07` (Scratch Hygiene):** Keep temporary scripts and scratch outputs strictly in `.scratch/`, never in repo root or package trees.
 - **`INV-08` (Ponytail / Barberism Structural Simplicity):** Non-test Dart files in `contracts/`, `packages/`, and `tool/` stay at `<= 400` code lines, `<= 15` imports, `<= 60` lines per callable, `<= 4` control-nesting depth, with zero decorative comment banners or unresolved marker noise.

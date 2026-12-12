@@ -1,0 +1,22 @@
+name: youversion_platform_sdk
+description: Unofficial pure-Dart MFE and nano-service SDK for the YouVersion Platform REST API (15 resource groups, 53 endpoints). Not affiliated with YouVersion.
+version: 0.1.0
+repository: https://github.com/Milestones-Media-Group-LLC/youversion_sdk
+issue_tracker: https://github.com/Milestones-Media-Group-LLC/youversion_sdk/issues
+topics:
+  - youversion
+  - bible
+  - rest-api
+  - sdk
+  - http
+resolution: workspace
+
+environment:
+  sdk: "^3.9.0"
+
+dependencies:
+  http: ^1.3.0
+  meta: ^1.16.0
+
+dev_dependencies:
+  test: ^1.25.0

@@ -1,5 +1,5 @@
 version: 1
-board_id: youversion_sdk
+board_id: youversion_platform_sdk
 last_updated: "2026-12-12"
 states:
   - BACKLOG
@@ -22,11 +22,11 @@ tasks:
       - VERSION
       - tool/lint_invariants.dart
       - contracts/youversion_contract/lib/youversion_contract.dart
-      - packages/youversion_sdk/lib/youversion_sdk.dart
-      - packages/youversion_sdk/lib/src/client/youversion_client.dart
+      - packages/youversion_platform_sdk/lib/youversion_platform_sdk.dart
+      - packages/youversion_platform_sdk/lib/src/client/youversion_client.dart
       - packages/youversion_mfe_bridge/lib/youversion_mfe_bridge.dart
     acceptance_criteria:
-      - Pure Dart workspace (`youversion_contract`, `youversion_sdk`, `youversion_mfe_bridge`) with zero Flutter or `dart:ui` dependencies
+      - Pure Dart workspace (`youversion_contract`, `youversion_platform_sdk`, `youversion_mfe_bridge`) with zero Flutter or `dart:ui` dependencies
       - All 15 YouVersion resource groups / 53 OpenAPI endpoints implemented with immutable `fromJson`/`toJson` models, pagination helpers, and `YouVersionApiException`
       - L0-L3 isolation invariants (`INV-01..INV-07`), strict `dart analyze --fatal-infos`, formatting, and `MockClient` test suites pass cleanly
     verification:
@@ -41,12 +41,12 @@ tasks:
     owner: antigravity
     depends_on: [YV-001]
     scope:
-      - packages/youversion_sdk/lib/src/core/scripture_models.dart
-      - packages/youversion_sdk/lib/src/core/video_models.dart
-      - packages/youversion_sdk/lib/src/core/youversion_transport.dart
-      - packages/youversion_sdk/lib/src/core/http_youversion_transport.dart
-      - packages/youversion_sdk/lib/src/services/services_registry.dart
-      - packages/youversion_sdk/lib/src/client/youversion_client.dart
+      - packages/youversion_platform_sdk/lib/src/core/scripture_models.dart
+      - packages/youversion_platform_sdk/lib/src/core/video_models.dart
+      - packages/youversion_platform_sdk/lib/src/core/youversion_transport.dart
+      - packages/youversion_platform_sdk/lib/src/core/http_youversion_transport.dart
+      - packages/youversion_platform_sdk/lib/src/services/services_registry.dart
+      - packages/youversion_platform_sdk/lib/src/client/youversion_client.dart
       - contracts/youversion_contract/lib/youversion_contract.dart
       - contracts/youversion_contract/lib/src/scripture_intents.dart
       - contracts/youversion_contract/lib/src/user_intents.dart
@@ -75,15 +75,15 @@ tasks:
     owner: antigravity
     depends_on: [YV-002]
     scope:
-      - packages/youversion_sdk/lib/testing.dart
-      - packages/youversion_sdk/lib/src/testing/fake_service_controller.dart
-      - packages/youversion_sdk/lib/src/testing/youversion_fixtures.dart
-      - packages/youversion_sdk/lib/src/testing/fake_scripture_services.dart
-      - packages/youversion_sdk/lib/src/testing/fake_user_services.dart
-      - packages/youversion_sdk/lib/src/testing/fake_discovery_services.dart
-      - packages/youversion_sdk/lib/src/testing/fake_catalog_services.dart
-      - packages/youversion_sdk/lib/src/testing/fake_youversion_client.dart
-      - packages/youversion_sdk/test/testing_fakes_test.dart
+      - packages/youversion_platform_sdk/lib/testing.dart
+      - packages/youversion_platform_sdk/lib/src/testing/fake_service_controller.dart
+      - packages/youversion_platform_sdk/lib/src/testing/youversion_fixtures.dart
+      - packages/youversion_platform_sdk/lib/src/testing/fake_scripture_services.dart
+      - packages/youversion_platform_sdk/lib/src/testing/fake_user_services.dart
+      - packages/youversion_platform_sdk/lib/src/testing/fake_discovery_services.dart
+      - packages/youversion_platform_sdk/lib/src/testing/fake_catalog_services.dart
+      - packages/youversion_platform_sdk/lib/src/testing/fake_youversion_client.dart
+      - packages/youversion_platform_sdk/test/testing_fakes_test.dart
       - packages/youversion_mfe_bridge/test/youversion_mfe_bridge_test.dart
       - tool/check_api_sync.dart
       - tool/src/openapi_scraper.dart
@@ -98,5 +98,50 @@ tasks:
     verification:
       - working_directory: "."
         command: "dart format --output=none --set-exit-if-changed packages contracts tool && dart analyze --fatal-infos && dart run tool/lint_invariants.dart && dart run tool/check_api_sync.dart --offline && dart run tool/check_api_sync.dart && dart run melos run test"
+        result: "pass"
+    blockers: []
+
+  - id: YV-004
+    title: Rename core SDK to youversion_platform_sdk, prepare all 3 packages for pub.dev, add unofficial disclosures, and harden security
+    status: DONE
+    owner: antigravity
+    depends_on: [YV-003]
+    scope:
+      - LICENSE
+      - SECURITY.md
+      - README.md
+      - CHANGELOG.md
+      - pubspec.yaml
+      - .github/dependabot.yml
+      - .github/workflows/ci.yml
+      - .github/workflows/api-sync.yml
+      - packages/youversion_platform_sdk/pubspec.yaml
+      - packages/youversion_platform_sdk/LICENSE
+      - packages/youversion_platform_sdk/README.md
+      - packages/youversion_platform_sdk/CHANGELOG.md
+      - packages/youversion_platform_sdk/example/youversion_platform_sdk_example.dart
+      - packages/youversion_platform_sdk/lib/youversion_platform_sdk.dart
+      - packages/youversion_platform_sdk/lib/src/core/youversion_config.dart
+      - packages/youversion_platform_sdk/lib/src/core/youversion_exception.dart
+      - packages/youversion_platform_sdk/lib/src/core/http_youversion_transport.dart
+      - packages/youversion_platform_sdk/lib/src/core/youversion_transport.dart
+      - packages/youversion_platform_sdk/test/core_test.dart
+      - contracts/youversion_contract/pubspec.yaml
+      - contracts/youversion_contract/LICENSE
+      - contracts/youversion_contract/README.md
+      - contracts/youversion_contract/CHANGELOG.md
+      - contracts/youversion_contract/example/youversion_contract_example.dart
+      - packages/youversion_mfe_bridge/pubspec.yaml
+      - packages/youversion_mfe_bridge/LICENSE
+      - packages/youversion_mfe_bridge/README.md
+      - packages/youversion_mfe_bridge/CHANGELOG.md
+      - packages/youversion_mfe_bridge/example/youversion_mfe_bridge_example.dart
+    acceptance_criteria:
+      - All 3 packages (youversion_platform_sdk, youversion_contract, youversion_mfe_bridge) carry MIT LICENSE, pub.dev metadata without any-constraints, README/CHANGELOG, runnable examples, zero dartdoc warnings, and prominent Unofficial SDK disclaimers
+      - YouVersionClientConfig.toString() and YouVersionApiException URI/message helpers redact credentials
+      - SECURITY.md, dependabot.yml, SHA-pinned workflows, branch rulesets, and public GitHub security settings are enforced
+    verification:
+      - working_directory: "."
+        command: "dart analyze --fatal-infos && dart run tool/lint_invariants.dart && dart run melos run test && dart doc packages/youversion_platform_sdk"
         result: "pass"
     blockers: []
