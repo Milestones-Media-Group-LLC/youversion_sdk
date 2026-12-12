@@ -1,0 +1,14 @@
+name: youversion_contract
+description: Pure-Dart L3 sealed contract intents, results, events, and fault-containing bus for YouVersion MFEs.
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: "^3.9.0"
+
+dependencies:
+  meta: ^1.16.0
+
+dev_dependencies:
+  test: any

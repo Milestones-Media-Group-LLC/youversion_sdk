@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - integration
+      - main
+  push:
+    branches:
+      - integration
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  dart-checks:
+    name: Analyze, Invariants, Format & Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Dart SDK
+        uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+
+      - name: Resolve workspace dependencies
+        run: dart pub get
+
+      - name: Verify formatting
+        run: dart run melos run format:check
+
+      - name: Run static analysis
+        run: dart analyze --fatal-infos
+
+      - name: Check architectural invariants
+        run: dart run tool/lint_invariants.dart
+
+      - name: Run workspace unit tests
+        run: dart run melos run test
+
+      - name: Verify VERSION parity
+        run: |
+          expected="$(tr -d '[:space:]' < VERSION)"
+          for manifest in pubspec.yaml contracts/*/pubspec.yaml packages/*/pubspec.yaml; do
+            actual="$(awk '/^version:[[:space:]]*/ { print $2; exit }' "$manifest" | tr -d "'\"")"
+            if [ "$actual" != "$expected" ]; then
+              echo "Version mismatch in $manifest: expected $expected, got $actual" >&2
+              exit 1
+            fi
+          done
+          echo "All manifest versions match VERSION ($expected)."

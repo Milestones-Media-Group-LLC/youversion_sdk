@@ -1,0 +1,36 @@
+version: 1
+board_id: youversion_sdk
+last_updated: "2026-12-12"
+states:
+  - BACKLOG
+  - READY
+  - IN_PROGRESS
+  - REVIEW
+  - DONE
+  - BLOCKED
+wip_limits:
+  IN_PROGRESS: 3
+tasks:
+  - id: YV-001
+    title: Build pure-Dart YouVersion Platform SDK (15 resource groups / 53 endpoints) with four-layer MFE/nano-service architecture
+    status: DONE
+    owner: antigravity
+    depends_on: []
+    scope:
+      - pubspec.yaml
+      - analysis_options.yaml
+      - VERSION
+      - tool/lint_invariants.dart
+      - contracts/youversion_contract/lib/youversion_contract.dart
+      - packages/youversion_sdk/lib/youversion_sdk.dart
+      - packages/youversion_sdk/lib/src/client/youversion_client.dart
+      - packages/youversion_mfe_bridge/lib/youversion_mfe_bridge.dart
+    acceptance_criteria:
+      - Pure Dart workspace (`youversion_contract`, `youversion_sdk`, `youversion_mfe_bridge`) with zero Flutter or `dart:ui` dependencies
+      - All 15 YouVersion resource groups / 53 OpenAPI endpoints implemented with immutable `fromJson`/`toJson` models, pagination helpers, and `YouVersionApiException`
+      - L0-L3 isolation invariants (`INV-01..INV-07`), strict `dart analyze --fatal-infos`, formatting, and `MockClient` test suites pass cleanly
+    verification:
+      - working_directory: "."
+        command: "dart format --output=none --set-exit-if-changed packages contracts tool && dart analyze --fatal-infos && dart run tool/lint_invariants.dart && dart run melos run test"
+        result: "pass"
+    blockers: []

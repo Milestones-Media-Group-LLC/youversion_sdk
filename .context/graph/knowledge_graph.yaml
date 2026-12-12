@@ -1,0 +1,111 @@
+version: 1
+workspace: youversion_sdk
+nodes:
+  - id: youversion_contract
+    path: contracts/youversion_contract
+    files:
+      - contracts/youversion_contract/pubspec.yaml
+      - contracts/youversion_contract/lib/youversion_contract.dart
+    related: [youversion_mfe_bridge, tooling_and_ci]
+    tests:
+      - contracts/youversion_contract/test/youversion_contract_test.dart
+    contracts: [l3_youversion_mfe_contract]
+
+  - id: youversion_sdk
+    path: packages/youversion_sdk
+    files:
+      - packages/youversion_sdk/pubspec.yaml
+      - packages/youversion_sdk/lib/youversion_sdk.dart
+      - packages/youversion_sdk/lib/core.dart
+      - packages/youversion_sdk/lib/src/core/youversion_config.dart
+      - packages/youversion_sdk/lib/src/core/youversion_exception.dart
+      - packages/youversion_sdk/lib/src/core/youversion_pagination.dart
+      - packages/youversion_sdk/lib/src/core/youversion_transport.dart
+      - packages/youversion_sdk/lib/src/core/json_parsers.dart
+      - packages/youversion_sdk/lib/src/core/nano_service.dart
+      - packages/youversion_sdk/lib/src/core/shared_models.dart
+      - packages/youversion_sdk/lib/src/client/youversion_client.dart
+      - packages/youversion_sdk/lib/data_exchange.dart
+      - packages/youversion_sdk/lib/src/services/data_exchange/data_exchange_models.dart
+      - packages/youversion_sdk/lib/src/services/data_exchange/data_exchange_service.dart
+      - packages/youversion_sdk/lib/apps.dart
+      - packages/youversion_sdk/lib/src/services/apps/apps_models.dart
+      - packages/youversion_sdk/lib/src/services/apps/apps_service.dart
+      - packages/youversion_sdk/lib/permissions.dart
+      - packages/youversion_sdk/lib/src/services/permissions/permissions_models.dart
+      - packages/youversion_sdk/lib/src/services/permissions/permissions_service.dart
+      - packages/youversion_sdk/lib/bibles.dart
+      - packages/youversion_sdk/lib/src/services/bibles/bibles_models.dart
+      - packages/youversion_sdk/lib/src/services/bibles/bibles_service.dart
+      - packages/youversion_sdk/lib/audio_bibles.dart
+      - packages/youversion_sdk/lib/src/services/audio_bibles/audio_bibles_models.dart
+      - packages/youversion_sdk/lib/src/services/audio_bibles/audio_bibles_service.dart
+      - packages/youversion_sdk/lib/highlights.dart
+      - packages/youversion_sdk/lib/src/services/highlights/highlights_models.dart
+      - packages/youversion_sdk/lib/src/services/highlights/highlights_service.dart
+      - packages/youversion_sdk/lib/notes.dart
+      - packages/youversion_sdk/lib/src/services/notes/notes_models.dart
+      - packages/youversion_sdk/lib/src/services/notes/notes_service.dart
+      - packages/youversion_sdk/lib/search.dart
+      - packages/youversion_sdk/lib/src/services/search/search_models.dart
+      - packages/youversion_sdk/lib/src/services/search/search_service.dart
+      - packages/youversion_sdk/lib/verse_of_the_day.dart
+      - packages/youversion_sdk/lib/src/services/verse_of_the_day/verse_of_the_day_models.dart
+      - packages/youversion_sdk/lib/src/services/verse_of_the_day/verse_of_the_day_service.dart
+      - packages/youversion_sdk/lib/images.dart
+      - packages/youversion_sdk/lib/src/services/images/images_models.dart
+      - packages/youversion_sdk/lib/src/services/images/images_service.dart
+      - packages/youversion_sdk/lib/videos.dart
+      - packages/youversion_sdk/lib/src/services/videos/videos_models.dart
+      - packages/youversion_sdk/lib/src/services/videos/videos_service.dart
+      - packages/youversion_sdk/lib/fonts.dart
+      - packages/youversion_sdk/lib/src/services/fonts/fonts_models.dart
+      - packages/youversion_sdk/lib/src/services/fonts/fonts_service.dart
+      - packages/youversion_sdk/lib/languages.dart
+      - packages/youversion_sdk/lib/src/services/languages/languages_models.dart
+      - packages/youversion_sdk/lib/src/services/languages/languages_service.dart
+      - packages/youversion_sdk/lib/licenses.dart
+      - packages/youversion_sdk/lib/src/services/licenses/licenses_models.dart
+      - packages/youversion_sdk/lib/src/services/licenses/licenses_service.dart
+      - packages/youversion_sdk/lib/organizations.dart
+      - packages/youversion_sdk/lib/src/services/organizations/organizations_models.dart
+      - packages/youversion_sdk/lib/src/services/organizations/organizations_service.dart
+    related: [youversion_mfe_bridge, tooling_and_ci]
+    tests:
+      - packages/youversion_sdk/test/core_test.dart
+      - packages/youversion_sdk/test/bibles_and_audio_bibles_test.dart
+      - packages/youversion_sdk/test/user_resources_test.dart
+      - packages/youversion_sdk/test/media_search_metadata_test.dart
+      - packages/youversion_sdk/test/client_composition_test.dart
+    contracts: [l0_nano_service_core, l1_youversion_domain_services]
+
+  - id: youversion_mfe_bridge
+    path: packages/youversion_mfe_bridge
+    files:
+      - packages/youversion_mfe_bridge/pubspec.yaml
+      - packages/youversion_mfe_bridge/lib/youversion_mfe_bridge.dart
+      - packages/youversion_mfe_bridge/lib/src/service_scope.dart
+      - packages/youversion_mfe_bridge/lib/src/youversion_mfe_host.dart
+    related: [youversion_contract, youversion_sdk, tooling_and_ci]
+    tests:
+      - packages/youversion_mfe_bridge/test/youversion_mfe_bridge_test.dart
+    contracts: [l0_nano_service_core, l1_youversion_domain_services, l3_youversion_mfe_contract]
+
+  - id: tooling_and_ci
+    path: tool
+    files:
+      - pubspec.yaml
+      - analysis_options.yaml
+      - Taskfile.yml
+      - VERSION
+      - CHANGELOG.md
+      - .gitignore
+      - AGENTS.md
+      - GEMINI.md
+      - CLAUDE.md
+      - README.md
+      - tool/lint_invariants.dart
+      - .github/workflows/ci.yml
+    related: [youversion_contract, youversion_sdk, youversion_mfe_bridge]
+    tests: []
+    contracts: []
