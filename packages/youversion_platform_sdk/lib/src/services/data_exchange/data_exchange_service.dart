@@ -170,14 +170,13 @@ final class HttpDataExchangeNanoService implements DataExchangeNanoService {
     required Uri uri,
   }) {
     if (rawLocation == null || rawLocation.trim().isEmpty) {
-      throw YouVersionApiException(
+      throw YouVersionDecodingException(
         statusCode: 303,
         code: 'missing_redirect_location',
         message:
             '303 redirect from $method ${uri.path} omitted Location header.',
-        kind: YouVersionErrorKind.decoding,
         method: method,
-        uri: uri,
+        uri: YouVersionApiException.sanitizeUri(uri),
       );
     }
     final parsed = Uri.parse(rawLocation.trim());

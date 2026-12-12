@@ -81,4 +81,4 @@ Future<void> main() async {
 - **Scripture & Calendar:** `bibles` (10), `audio_bibles` (7), `verse_of_the_days` (2)
 - **User & Auth:** `data_exchange` (3), `apps` (1), `permissions` (1), `highlights` (3), `notes` (5)
 - **Discovery & Metadata:** `search` (6), `images` (2), `videos` (2), `fonts` (3), `languages` (2), `licenses` (1), `organizations` (5)
-- **Error Handling & Security:** Structured `YouVersionApiException` (including Apigee fault parsing), credential-safe `YouVersionClientConfig.toString()`, and automatic redaction of sensitive query parameters (`app_key`, `token`, etc.) on exception URIs.
+- **Error Handling & Security:** Sealed [`YouVersionApiException`](https://pub.dev/documentation/youversion_platform_sdk/latest/core/YouVersionApiException-class.html) union (10 typed `final` leaves for exhaustive `switch` matching + Apigee fault parsing), credential-safe `YouVersionClientConfig.toString()`, and automatic redaction of sensitive query parameters (`app_key`, `x-yvp-app-key`, `token`, etc.) on exception URIs and causes.

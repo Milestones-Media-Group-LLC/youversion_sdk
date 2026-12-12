@@ -113,23 +113,36 @@ void _validateServiceImport(
 }
 
 void _checkSealedContracts(Directory root, List<String> out) {
-  const roots = {
+  _checkSealedRootsInDir(root, 'contracts/youversion_contract/lib', const {
     'YouVersionIntent',
     'YouVersionResult',
     'YouVersionEvent',
     'YouVersionResolution',
-  };
+  }, out);
+  _checkSealedRootsInDir(root, 'packages/youversion_platform_sdk/lib', const {
+    'YouVersionApiException',
+    'YouVersionOutcome',
+    'YouVersionPageSize',
+    'DataExchangeApprovalResponse',
+    'DataExchangeCallbackResult',
+  }, out);
+}
+
+void _checkSealedRootsInDir(
+  Directory root,
+  String relativeDir,
+  Set<String> roots,
+  List<String> out,
+) {
   final classDecl = RegExp(
     r'^(?:[a-z]+\s+)*class\s+([A-Za-z0-9_]+)(?:<[^>]+>)?'
-    r'(?:\s+extends\s+([A-Za-z0-9_]+))?(?:\s+implements\s+([A-Za-z0-9_,\s]+))?',
+    r'(?:\s+extends\s+([A-Za-z0-9_]+)(?:<[^>]+>)?)?'
+    r'(?:\s+implements\s+([A-Za-z0-9_<>,\s]+))?',
     multiLine: true,
   );
   final files = <File, String>{};
   final sealedNames = <String>{};
-  _scanDartFiles(Directory('${root.path}/contracts/youversion_contract/lib'), (
-    file,
-    content,
-  ) {
+  _scanDartFiles(Directory('${root.path}/$relativeDir'), (file, content) {
     files[file] = content;
     for (final match in classDecl.allMatches(content)) {
       final line = _lineAtOffset(content, match.start);
@@ -164,7 +177,9 @@ void _validateSealedFile(
   for (final match in classDecl.allMatches(content)) {
     final name = match.group(1)!;
     final sup = match.group(2);
-    final impls = match.group(3)?.split(',').map((s) => s.trim()) ?? const [];
+    final impls =
+        match.group(3)?.split(',').map((s) => s.split('<').first.trim()) ??
+        const [];
     final isMember =
         roots.contains(name) ||
         (sup != null && allRoots.contains(sup)) ||

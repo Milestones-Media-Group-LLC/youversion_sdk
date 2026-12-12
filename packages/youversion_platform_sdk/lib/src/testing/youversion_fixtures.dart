@@ -330,29 +330,25 @@ abstract final class YouVersionFixtures {
   );
 
   /// Live-matched Apigee `401 InvalidApiKey` exception fixture.
-  static YouVersionApiException invalidApiKeyException() =>
-      const YouVersionApiException(
-        statusCode: 401,
+  static YouVersionAuthException invalidApiKeyException() =>
+      const YouVersionAuthException(
         code: 'oauth.v2.InvalidApiKey',
         message: 'Invalid ApiKey',
-        kind: YouVersionErrorKind.unauthorized,
       );
 
   /// Rate limit (`429`) exception fixture.
-  static YouVersionApiException rateLimitedException() =>
-      const YouVersionApiException(
-        statusCode: 429,
-        code: 'http_429',
-        message: 'Rate limit exceeded',
-        kind: YouVersionErrorKind.rateLimited,
-      );
+  static YouVersionRateLimitException rateLimitedException({
+    Duration? retryAfter,
+  }) => YouVersionRateLimitException(
+    code: 'http_429',
+    message: 'Rate limit exceeded',
+    retryAfter: retryAfter,
+  );
 
   /// Not found (`404`) exception fixture for [resource].
-  static YouVersionApiException notFoundException(String resource) =>
-      YouVersionApiException(
-        statusCode: 404,
+  static YouVersionNotFoundException notFoundException(String resource) =>
+      YouVersionNotFoundException(
         code: 'not_found',
         message: '$resource was not found.',
-        kind: YouVersionErrorKind.notFound,
       );
 }

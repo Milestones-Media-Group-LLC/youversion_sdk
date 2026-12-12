@@ -342,8 +342,9 @@ void main() {
           await expectLater(
             () => badClient.verseOfTheDay.getVerseOfTheDay(1),
             throwsA(
-              isA<YouVersionApiException>()
+              isA<YouVersionAuthException>()
                   .having((e) => e.statusCode, 'statusCode', 401)
+                  .having((e) => e.isUnauthorized, 'isUnauthorized', isTrue)
                   .having((e) => e.isAuthError, 'isAuthError', isTrue)
                   .having((e) => e.code, 'code', 'oauth.v2.InvalidApiKey')
                   .having((e) => e.message, 'message', 'Invalid ApiKey'),

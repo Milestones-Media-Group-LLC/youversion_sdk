@@ -173,10 +173,9 @@ final class YouVersionServiceBoundary {
       );
       return YouVersionFailure<T>(err);
     } on FormatException catch (err) {
-      final wrapped = YouVersionApiException(
+      final wrapped = YouVersionDecodingException(
         code: 'decoding_error',
         message: err.message,
-        kind: YouVersionErrorKind.decoding,
         cause: err,
       );
       onDiagnostic?.call(
@@ -189,10 +188,9 @@ final class YouVersionServiceBoundary {
       );
       return YouVersionFailure<T>(wrapped);
     } on Object catch (err) {
-      final wrapped = YouVersionApiException(
+      final wrapped = YouVersionUnknownException(
         code: 'service_boundary_error',
         message: err.toString(),
-        kind: YouVersionErrorKind.unknown,
         cause: err,
       );
       onDiagnostic?.call(

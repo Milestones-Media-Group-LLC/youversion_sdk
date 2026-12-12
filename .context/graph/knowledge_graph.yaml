@@ -31,6 +31,7 @@ nodes:
       - packages/youversion_platform_sdk/lib/core.dart
       - packages/youversion_platform_sdk/lib/src/core/youversion_config.dart
       - packages/youversion_platform_sdk/lib/src/core/youversion_exception.dart
+      - packages/youversion_platform_sdk/lib/src/core/youversion_exception_types.dart
       - packages/youversion_platform_sdk/lib/src/core/youversion_pagination.dart
       - packages/youversion_platform_sdk/lib/src/core/youversion_transport.dart
       - packages/youversion_platform_sdk/lib/src/core/http_youversion_transport.dart

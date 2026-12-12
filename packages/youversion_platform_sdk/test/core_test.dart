@@ -66,10 +66,11 @@ void main() {
       final sanitized = YouVersionApiException.sanitizeUri(
         Uri.parse(
           'https://api.youversion.com/v1/fonts/1/stylesheet'
-          '?app_key=$appSecret&token=$bearerSecret&format=css',
+          '?app_key=$appSecret&x-yvp-app-key=$appSecret&token=$bearerSecret&format=css',
         ),
       );
       expect(sanitized.queryParameters['app_key'], '<redacted>');
+      expect(sanitized.queryParameters['x-yvp-app-key'], '<redacted>');
       expect(sanitized.queryParameters['token'], '<redacted>');
       expect(sanitized.queryParameters['format'], 'css');
       expect(sanitized.toString(), isNot(contains(appSecret)));
@@ -193,21 +194,70 @@ void main() {
     );
 
     test(
-      'maps HTTP error codes, plain text errors, timeouts, network, and JSON errors',
+      'maps HTTP error codes, plain text errors, timeouts, network, and JSON errors to sealed leaves',
       () async {
-        final statuses = <int, YouVersionErrorKind>{
-          400: YouVersionErrorKind.badRequest,
-          401: YouVersionErrorKind.unauthorized,
-          403: YouVersionErrorKind.forbidden,
-          404: YouVersionErrorKind.notFound,
-          422: YouVersionErrorKind.unprocessableEntity,
-          424: YouVersionErrorKind.failedDependency,
-          429: YouVersionErrorKind.rateLimited,
-          418: YouVersionErrorKind.clientError,
-          503: YouVersionErrorKind.serverError,
-        };
+        final cases =
+            <int, ({YouVersionErrorKind kind, Matcher matcher, String tag})>{
+              400: (
+                kind: YouVersionErrorKind.badRequest,
+                matcher: isA<YouVersionValidationException>(),
+                tag: 'validation:400',
+              ),
+              401: (
+                kind: YouVersionErrorKind.unauthorized,
+                matcher: isA<YouVersionAuthException>().having(
+                  (e) => e.isUnauthorized,
+                  'isUnauthorized',
+                  isTrue,
+                ),
+                tag: 'auth:401',
+              ),
+              403: (
+                kind: YouVersionErrorKind.forbidden,
+                matcher: isA<YouVersionAuthException>().having(
+                  (e) => e.isForbidden,
+                  'isForbidden',
+                  isTrue,
+                ),
+                tag: 'auth:403',
+              ),
+              404: (
+                kind: YouVersionErrorKind.notFound,
+                matcher: isA<YouVersionNotFoundException>(),
+                tag: 'not_found',
+              ),
+              422: (
+                kind: YouVersionErrorKind.unprocessableEntity,
+                matcher: isA<YouVersionValidationException>(),
+                tag: 'validation:422',
+              ),
+              424: (
+                kind: YouVersionErrorKind.failedDependency,
+                matcher: isA<YouVersionClientException>(),
+                tag: 'client:424',
+              ),
+              429: (
+                kind: YouVersionErrorKind.rateLimited,
+                matcher: isA<YouVersionRateLimitException>().having(
+                  (e) => e.retryAfter,
+                  'retryAfter',
+                  const Duration(seconds: 5),
+                ),
+                tag: 'rate_limit:5',
+              ),
+              418: (
+                kind: YouVersionErrorKind.clientError,
+                matcher: isA<YouVersionClientException>(),
+                tag: 'client:418',
+              ),
+              503: (
+                kind: YouVersionErrorKind.serverError,
+                matcher: isA<YouVersionServerException>(),
+                tag: 'server:503',
+              ),
+            };
 
-        for (final entry in statuses.entries) {
+        for (final entry in cases.entries) {
           final transport = HttpYouVersionTransport(
             config: YouVersionClientConfig.production(appKey: 'k'),
             httpClient: MockClient(
@@ -217,17 +267,28 @@ void main() {
                   'message': 'Failure ${entry.key}',
                 }),
                 entry.key,
+                headers: entry.key == 429
+                    ? const <String, String>{'Retry-After': '5'}
+                    : const <String, String>{},
               ),
             ),
           );
           await expectLater(
             () => transport.getJson('/v1/bibles'),
             throwsA(
-              isA<YouVersionApiException>()
-                  .having((e) => e.statusCode, 'statusCode', entry.key)
-                  .having((e) => e.code, 'code', 'err_${entry.key}')
-                  .having((e) => e.message, 'message', 'Failure ${entry.key}')
-                  .having((e) => e.kind, 'kind', entry.value),
+              allOf(
+                entry.value.matcher,
+                isA<YouVersionApiException>()
+                    .having((e) => e.statusCode, 'statusCode', entry.key)
+                    .having((e) => e.code, 'code', 'err_${entry.key}')
+                    .having((e) => e.message, 'message', 'Failure ${entry.key}')
+                    .having((e) => e.kind, 'kind', entry.value.kind)
+                    .having(
+                      _tagForException,
+                      'exhaustive switch tag',
+                      entry.value.tag,
+                    ),
+              ),
             ),
           );
         }
@@ -242,7 +303,7 @@ void main() {
         await expectLater(
           () => plainTransport.getJson('/v1/bibles'),
           throwsA(
-            isA<YouVersionApiException>()
+            isA<YouVersionServerException>()
                 .having((e) => e.isRetryable, 'isRetryable', isTrue)
                 .having((e) => e.message, 'message', 'Gateway Bad'),
           ),
@@ -268,8 +329,9 @@ void main() {
         await expectLater(
           () => apigeeTransport.getJson('/v1/verse-of-the-days/1'),
           throwsA(
-            isA<YouVersionApiException>()
+            isA<YouVersionAuthException>()
                 .having((e) => e.statusCode, 'statusCode', 401)
+                .having((e) => e.isUnauthorized, 'isUnauthorized', isTrue)
                 .having((e) => e.isAuthError, 'isAuthError', isTrue)
                 .having((e) => e.code, 'code', 'oauth.v2.InvalidApiKey')
                 .having((e) => e.message, 'message', 'Invalid ApiKey'),
@@ -284,11 +346,9 @@ void main() {
         await expectLater(
           () => badJsonTransport.getJson('/v1/bibles'),
           throwsA(
-            isA<YouVersionApiException>().having(
-              (e) => e.kind,
-              'kind',
-              YouVersionErrorKind.decoding,
-            ),
+            isA<YouVersionDecodingException>()
+                .having((e) => e.kind, 'kind', YouVersionErrorKind.decoding)
+                .having(_tagForException, 'tag', 'decoding'),
           ),
         );
 
@@ -302,9 +362,10 @@ void main() {
         await expectLater(
           () => networkTransport.getJson('/v1/bibles'),
           throwsA(
-            isA<YouVersionApiException>()
+            isA<YouVersionNetworkException>()
                 .having((e) => e.kind, 'kind', YouVersionErrorKind.network)
-                .having((e) => e.isRetryable, 'isRetryable', isTrue),
+                .having((e) => e.isRetryable, 'isRetryable', isTrue)
+                .having(_tagForException, 'tag', 'network'),
           ),
         );
 
@@ -322,11 +383,14 @@ void main() {
         await expectLater(
           () => timeoutTransport.getJson('/v1/bibles'),
           throwsA(
-            isA<YouVersionApiException>().having(
-              (e) => e.kind,
-              'kind',
-              YouVersionErrorKind.timeout,
-            ),
+            isA<YouVersionTimeoutException>()
+                .having((e) => e.kind, 'kind', YouVersionErrorKind.timeout)
+                .having(
+                  (e) => e.timeout,
+                  'timeout',
+                  const Duration(milliseconds: 10),
+                )
+                .having(_tagForException, 'tag', 'timeout:10'),
           ),
         );
       },
@@ -430,16 +494,41 @@ void main() {
           action: () async => throw const FormatException('bad payload'),
         );
         expect(fail, isA<YouVersionFailure<int>>());
-        expect(
-          (fail as YouVersionFailure<int>).exception.kind,
-          YouVersionErrorKind.decoding,
+        final decodingErr = (fail as YouVersionFailure<int>).exception;
+        expect(decodingErr, isA<YouVersionDecodingException>());
+        expect(decodingErr.kind, YouVersionErrorKind.decoding);
+
+        final unknownFail = await boundary.run<int>(
+          serviceId: 'youversion.service.bibles',
+          operation: 'getBible',
+          action: () async => throw StateError('unexpected bug'),
         );
-        expect(diagnostics, hasLength(1));
-        expect(diagnostics.single.serviceId, 'youversion.service.bibles');
+        expect(unknownFail, isA<YouVersionFailure<int>>());
+        final unknownErr = (unknownFail as YouVersionFailure<int>).exception;
+        expect(unknownErr, isA<YouVersionUnknownException>());
+        expect(_tagForException(unknownErr), 'unknown');
+
+        expect(diagnostics, hasLength(2));
+        expect(diagnostics.first.serviceId, 'youversion.service.bibles');
       },
     );
   });
 }
+
+String _tagForException(YouVersionApiException err) => switch (err) {
+  YouVersionAuthException(:final statusCode) => 'auth:$statusCode',
+  YouVersionNotFoundException() => 'not_found',
+  YouVersionRateLimitException(:final retryAfter) =>
+    'rate_limit:${retryAfter?.inSeconds}',
+  YouVersionValidationException(:final statusCode) => 'validation:$statusCode',
+  YouVersionClientException(:final statusCode) => 'client:$statusCode',
+  YouVersionServerException(:final statusCode) => 'server:$statusCode',
+  YouVersionNetworkException() => 'network',
+  YouVersionTimeoutException(:final timeout) =>
+    'timeout:${timeout?.inMilliseconds}',
+  YouVersionDecodingException() => 'decoding',
+  YouVersionUnknownException() => 'unknown',
+};
 
 final class _StubService implements YouVersionNanoService {
   const _StubService(this.descriptor);

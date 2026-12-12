@@ -111,38 +111,49 @@ enum DataExchangeCallbackStatus {
   }
 }
 
-/// Parsed query parameters from a `/data-exchange` `303 See Other` redirect.
+/// Sealed outcome extracted from a `/data-exchange` `303 See Other` redirect.
 @immutable
-final class DataExchangeCallbackResult {
-  /// Creates a [DataExchangeCallbackResult].
-  DataExchangeCallbackResult({
-    this.status,
-    List<String> grantedPermissions = const <String>[],
-    List<String> deniedPermissions = const <String>[],
-    this.error,
-    this.errorDescription,
-  }) : grantedPermissions = List<String>.unmodifiable(grantedPermissions),
-       deniedPermissions = List<String>.unmodifiable(deniedPermissions);
+sealed class DataExchangeCallbackResult {
+  const DataExchangeCallbackResult();
 
-  /// Extracts callback status and permission lists from a redirect [Uri].
+  /// Parses the redirect [callbackUri] into its corresponding sealed outcome.
   factory DataExchangeCallbackResult.fromUri(Uri callbackUri) {
     final params = callbackUri.queryParametersAll;
-    return DataExchangeCallbackResult(
-      status: DataExchangeCallbackStatus.tryParse(
-        callbackUri.queryParameters['data_exchange_status'],
-      ),
-      grantedPermissions: _splitPermissions(params['granted_permissions']),
-      deniedPermissions: _splitPermissions(params['denied_permissions']),
-      error: callbackUri.queryParameters['error'],
-      errorDescription: callbackUri.queryParameters['error_description'],
+    final rawStatus = _trimToNull(
+      callbackUri.queryParameters['data_exchange_status'],
     );
+    final rawError = _trimToNull(callbackUri.queryParameters['error']);
+    final errorDesc = _trimToNull(
+      callbackUri.queryParameters['error_description'],
+    );
+    return switch (DataExchangeCallbackStatus.tryParse(rawStatus)) {
+      DataExchangeCallbackStatus.granted => DataExchangeCallbackGranted(
+        grantedPermissions: _splitPermissions(params['granted_permissions']),
+        deniedPermissions: _splitPermissions(params['denied_permissions']),
+      ),
+      DataExchangeCallbackStatus.cancelled =>
+        const DataExchangeCallbackCancelled(),
+      DataExchangeCallbackStatus.error => DataExchangeCallbackError(
+        error: rawError ?? 'unknown_error',
+        errorDescription: errorDesc,
+      ),
+      null =>
+        rawError != null
+            ? DataExchangeCallbackError(
+                error: rawError,
+                errorDescription: errorDesc,
+              )
+            : DataExchangeCallbackUnknown(rawStatus: rawStatus),
+    };
   }
 
-  final DataExchangeCallbackStatus? status;
-  final List<String> grantedPermissions;
-  final List<String> deniedPermissions;
-  final String? error;
-  final String? errorDescription;
+  /// Parsed status corresponding to this callback outcome, or `null` if unknown.
+  DataExchangeCallbackStatus? get status;
+
+  static String? _trimToNull(String? value) {
+    final trimmed = value?.trim();
+    return trimmed == null || trimmed.isEmpty ? null : trimmed;
+  }
 
   static List<String> _splitPermissions(List<String>? rawValues) {
     if (rawValues == null || rawValues.isEmpty) return const <String>[];
@@ -150,33 +161,112 @@ final class DataExchangeCallbackResult {
     for (final entry in rawValues) {
       for (final part in entry.split(',')) {
         final trimmed = part.trim();
-        if (trimmed.isNotEmpty) {
-          parsed.add(trimmed);
-        }
+        if (trimmed.isNotEmpty) parsed.add(trimmed);
       }
     }
     return parsed;
   }
+}
+
+/// Callback outcome when the user approves data exchange (`granted`).
+@immutable
+final class DataExchangeCallbackGranted extends DataExchangeCallbackResult {
+  /// Creates a granted callback outcome.
+  DataExchangeCallbackGranted({
+    List<String> grantedPermissions = const <String>[],
+    List<String> deniedPermissions = const <String>[],
+  }) : grantedPermissions = List<String>.unmodifiable(grantedPermissions),
+       deniedPermissions = List<String>.unmodifiable(deniedPermissions);
+
+  /// Permissions approved by the user.
+  final List<String> grantedPermissions;
+
+  /// Permissions explicitly declined by the user.
+  final List<String> deniedPermissions;
+
+  @override
+  DataExchangeCallbackStatus get status => DataExchangeCallbackStatus.granted;
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is DataExchangeCallbackResult &&
+      other is DataExchangeCallbackGranted &&
           runtimeType == other.runtimeType &&
-          status == other.status &&
           listEquals(grantedPermissions, other.grantedPermissions) &&
-          listEquals(deniedPermissions, other.deniedPermissions) &&
+          listEquals(deniedPermissions, other.deniedPermissions);
+
+  @override
+  int get hashCode =>
+      Object.hash(hashList(grantedPermissions), hashList(deniedPermissions));
+}
+
+/// Callback outcome when the user cancels consent (`cancelled`).
+@immutable
+final class DataExchangeCallbackCancelled extends DataExchangeCallbackResult {
+  /// Creates a cancelled callback outcome.
+  const DataExchangeCallbackCancelled();
+
+  @override
+  DataExchangeCallbackStatus get status => DataExchangeCallbackStatus.cancelled;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DataExchangeCallbackCancelled &&
+          runtimeType == other.runtimeType;
+
+  @override
+  int get hashCode => runtimeType.hashCode;
+}
+
+/// Callback outcome when the authorization flow returns an `error`.
+@immutable
+final class DataExchangeCallbackError extends DataExchangeCallbackResult {
+  /// Creates an error callback outcome.
+  const DataExchangeCallbackError({required this.error, this.errorDescription});
+
+  /// Machine-readable error identifier returned in the `error` query param.
+  final String error;
+
+  /// Human-readable error detail returned in `error_description`, if any.
+  final String? errorDescription;
+
+  @override
+  DataExchangeCallbackStatus get status => DataExchangeCallbackStatus.error;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DataExchangeCallbackError &&
+          runtimeType == other.runtimeType &&
           error == other.error &&
           errorDescription == other.errorDescription;
 
   @override
-  int get hashCode => Object.hash(
-    status,
-    hashList(grantedPermissions),
-    hashList(deniedPermissions),
-    error,
-    errorDescription,
-  );
+  int get hashCode => Object.hash(error, errorDescription);
+}
+
+/// Fallback outcome when `data_exchange_status` is missing or unrecognized.
+@immutable
+final class DataExchangeCallbackUnknown extends DataExchangeCallbackResult {
+  /// Creates an unknown callback outcome preserving [rawStatus].
+  const DataExchangeCallbackUnknown({this.rawStatus});
+
+  /// Raw `data_exchange_status` query string, when present.
+  final String? rawStatus;
+
+  @override
+  DataExchangeCallbackStatus? get status => null;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DataExchangeCallbackUnknown &&
+          runtimeType == other.runtimeType &&
+          rawStatus == other.rawStatus;
+
+  @override
+  int get hashCode => rawStatus.hashCode;
 }
 
 /// Sealed result returned by `GET /data-exchange` and `POST /data-exchange`.

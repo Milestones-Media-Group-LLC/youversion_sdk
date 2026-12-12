@@ -90,20 +90,72 @@ void main() {
       final preApproved = await service.getApprovalPage(token: 'dx_tok_2');
       expect(preApproved, isA<DataExchangeRedirect>());
       final granted = preApproved as DataExchangeRedirect;
+      expect(granted.callbackResult, isA<DataExchangeCallbackGranted>());
       expect(granted.callbackResult.status, DataExchangeCallbackStatus.granted);
-      expect(granted.callbackResult.grantedPermissions, const <String>[
-        'highlights',
-      ]);
+      switch (granted.callbackResult) {
+        case DataExchangeCallbackGranted(
+          :final grantedPermissions,
+          :final deniedPermissions,
+        ):
+          expect(grantedPermissions, const <String>['highlights']);
+          expect(deniedPermissions, isEmpty);
+        case DataExchangeCallbackCancelled() ||
+            DataExchangeCallbackError() ||
+            DataExchangeCallbackUnknown():
+          fail('Expected DataExchangeCallbackGranted');
+      }
 
       final cancelled = await service.completeApproval(token: 'dx_tok_1');
+      expect(cancelled.callbackResult, isA<DataExchangeCallbackCancelled>());
       expect(
         cancelled.callbackResult.status,
         DataExchangeCallbackStatus.cancelled,
       );
-      expect(cancelled.callbackResult.deniedPermissions, const <String>[
-        'highlights',
-      ]);
-      expect(cancelled.callbackResult.error, 'access_denied');
+
+      final errCallback = DataExchangeCallbackResult.fromUri(
+        Uri.parse(
+          'https://app.example.com/callback?data_exchange_status=error'
+          '&error=access_denied&error_description=User%20denied',
+        ),
+      );
+      expect(errCallback, isA<DataExchangeCallbackError>());
+      expect(_describeCallback(errCallback), 'error:access_denied:User denied');
+
+      final unknownCallback = DataExchangeCallbackResult.fromUri(
+        Uri.parse(
+          'https://app.example.com/callback?data_exchange_status=weird',
+        ),
+      );
+      expect(unknownCallback, isA<DataExchangeCallbackUnknown>());
+      expect(_describeCallback(unknownCallback), 'unknown:weird');
+
+      // Missing Location header on 303 throws YouVersionDecodingException and redacts query keys.
+      final badRedirectTransport = HttpYouVersionTransport(
+        config: YouVersionClientConfig.production(
+          appKey: 'pub-key-secret',
+          appId: 'app-1',
+        ),
+        httpClient: MockClient((_) async => http.Response('', 303)),
+      );
+      await expectLater(
+        () => HttpDataExchangeNanoService(
+          badRedirectTransport,
+        ).completeApproval(token: 'tok-secret'),
+        throwsA(
+          isA<YouVersionDecodingException>()
+              .having((e) => e.statusCode, 'statusCode', 303)
+              .having(
+                (e) => e.uri?.queryParameters['x-yvp-app-key'],
+                'redacted x-yvp-app-key',
+                '<redacted>',
+              )
+              .having(
+                (e) => e.uri?.queryParameters['token'],
+                'redacted token',
+                '<redacted>',
+              ),
+        ),
+      );
     });
   });
 
@@ -363,3 +415,12 @@ void main() {
     );
   });
 }
+
+String _describeCallback(DataExchangeCallbackResult result) => switch (result) {
+  DataExchangeCallbackGranted(:final grantedPermissions) =>
+    'granted:${grantedPermissions.join(",")}',
+  DataExchangeCallbackCancelled() => 'cancelled',
+  DataExchangeCallbackError(:final error, :final errorDescription) =>
+    'error:$error:${errorDescription ?? ''}',
+  DataExchangeCallbackUnknown(:final rawStatus) => 'unknown:${rawStatus ?? ''}',
+};
