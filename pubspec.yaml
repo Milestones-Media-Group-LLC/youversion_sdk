@@ -1,0 +1,36 @@
+name: youversion_sdk_workspace
+description: Pure-Dart MFE / Nano-Service SDK workspace for the YouVersion Platform REST API.
+version: 0.1.0
+publish_to: none
+repository: https://github.com/Milestones-Media-Group-LLC/youversion_sdk
+
+environment:
+  sdk: "^3.9.0"
+
+workspace:
+  - contracts/youversion_contract
+  - packages/youversion_sdk
+  - packages/youversion_mfe_bridge
+
+dev_dependencies:
+  lints: ^6.0.0
+  melos: ^8.0.0
+  test: ^1.25.0
+
+melos:
+  scripts:
+    analyze:
+      run: dart analyze --fatal-infos
+      description: Run static analysis with --fatal-infos across the workspace.
+    format:
+      run: dart format packages contracts tool
+      description: Format all Dart files in packages, contracts, and tool.
+    format:check:
+      run: dart format --output=none --set-exit-if-changed packages contracts tool
+      description: Verify Dart formatting across packages, contracts, and tool.
+    lint:invariants:
+      run: dart run tool/lint_invariants.dart
+      description: Verify architectural isolation and workspace hygiene invariants (INV-01..INV-07).
+    test:
+      run: dart run melos exec --dir-exists="test" -- "dart test"
+      description: Run all unit tests across all workspace packages.

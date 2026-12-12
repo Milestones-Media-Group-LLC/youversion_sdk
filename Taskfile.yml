@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+version: "3"
+
+tasks:
+  default:
+    desc: List available youversion_sdk tasks
+    cmds:
+      - task --list
+    silent: true
+
+  bootstrap:
+    desc: Resolve Dart Pub Workspace dependencies and bootstrap Melos
+    cmds:
+      - dart pub get
+      - dart run melos bootstrap
+
+  analyze:
+    desc: Run static analysis with --fatal-infos across the workspace
+    cmds:
+      - dart analyze --fatal-infos
+
+  format:
+    desc: Format all Dart files in packages, contracts, and tool
+    cmds:
+      - dart format packages contracts tool
+
+  format:check:
+    desc: Verify Dart formatting across packages, contracts, and tool
+    cmds:
+      - dart format --output=none --set-exit-if-changed packages contracts tool
+
+  lint:invariants:
+    desc: Verify architectural isolation and workspace hygiene invariants
+    cmds:
+      - dart run tool/lint_invariants.dart
+
+  test:
+    desc: Run all pure-Dart unit tests across all workspace packages
+    cmds:
+      - dart run melos run test
+
+  check:
+    desc: Run full local verification gate (format:check, analyze, lint:invariants, test)
+    cmds:
+      - task: format:check
+      - task: analyze
+      - task: lint:invariants
+      - task: test
