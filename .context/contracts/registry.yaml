@@ -6,12 +6,14 @@ contracts:
       - packages/youversion_sdk/lib/src/core/nano_service.dart
       - packages/youversion_sdk/lib/src/core/youversion_config.dart
       - packages/youversion_sdk/lib/src/core/youversion_transport.dart
+      - packages/youversion_sdk/lib/src/core/http_youversion_transport.dart
       - packages/youversion_sdk/lib/src/core/youversion_exception.dart
       - packages/youversion_sdk/lib/src/core/youversion_pagination.dart
     implementation:
       - packages/youversion_sdk/lib/core.dart
       - packages/youversion_sdk/lib/src/core/json_parsers.dart
-      - packages/youversion_sdk/lib/src/core/shared_models.dart
+      - packages/youversion_sdk/lib/src/core/scripture_models.dart
+      - packages/youversion_sdk/lib/src/core/video_models.dart
     consumers:
       - packages/youversion_sdk/lib/src/client/youversion_client.dart
       - packages/youversion_mfe_bridge/lib/src/youversion_mfe_host.dart
@@ -23,6 +25,7 @@ contracts:
     authority:
       - packages/youversion_sdk/lib/youversion_sdk.dart
     implementation:
+      - packages/youversion_sdk/lib/src/services/services_registry.dart
       - packages/youversion_sdk/lib/data_exchange.dart
       - packages/youversion_sdk/lib/apps.dart
       - packages/youversion_sdk/lib/permissions.dart
@@ -50,10 +53,18 @@ contracts:
   - id: l3_youversion_mfe_contract
     authority:
       - contracts/youversion_contract/lib/youversion_contract.dart
+      - contracts/youversion_contract/lib/src/scripture_intents.dart
+      - contracts/youversion_contract/lib/src/user_intents.dart
+      - contracts/youversion_contract/lib/src/discovery_intents.dart
+      - contracts/youversion_contract/lib/src/contract_bus.dart
     implementation:
       - packages/youversion_mfe_bridge/lib/youversion_mfe_bridge.dart
       - packages/youversion_mfe_bridge/lib/src/service_scope.dart
       - packages/youversion_mfe_bridge/lib/src/youversion_mfe_host.dart
+      - packages/youversion_mfe_bridge/lib/src/handlers/handler_support.dart
+      - packages/youversion_mfe_bridge/lib/src/handlers/scripture_handlers.dart
+      - packages/youversion_mfe_bridge/lib/src/handlers/user_handlers.dart
+      - packages/youversion_mfe_bridge/lib/src/handlers/discovery_handlers.dart
     consumers:
       - packages/youversion_mfe_bridge/lib/youversion_mfe_bridge.dart
     verification:

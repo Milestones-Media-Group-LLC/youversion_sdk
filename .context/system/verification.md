@@ -12,7 +12,7 @@ dart format --output=none --set-exit-if-changed packages contracts tool
 # Run strict static analysis (fatal infos)
 dart analyze --fatal-infos
 
-# Verify architectural invariants INV-01..INV-07
+# Verify architectural invariants INV-01..INV-08
 dart run tool/lint_invariants.dart
 
 # Run all pure-Dart unit test suites across contracts and packages

@@ -1,6 +1,6 @@
 import '../../core/json_parsers.dart';
 import '../../core/nano_service.dart';
-import '../../core/shared_models.dart';
+import '../../core/scripture_models.dart';
 import '../../core/youversion_pagination.dart';
 import '../../core/youversion_transport.dart';
 import 'organizations_models.dart';

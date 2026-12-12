@@ -30,7 +30,7 @@ melos:
       description: Verify Dart formatting across packages, contracts, and tool.
     lint:invariants:
       run: dart run tool/lint_invariants.dart
-      description: Verify architectural isolation and workspace hygiene invariants (INV-01..INV-07).
+      description: Verify architectural isolation and workspace hygiene invariants (INV-01..INV-08).
     test:
       run: dart run melos exec --dir-exists="test" -- "dart test"
       description: Run all unit tests across all workspace packages.
