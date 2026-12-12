@@ -1,0 +1,19 @@
+# Dart & Pub
+.dart_tool/
+.packages
+build/
+pubspec.lock
+
+# Melos
+.melos_tool/
+
+# Coverage & temp artifacts
+coverage/
+*.lcov
+.scratch/
+
+# IDE & OS
+.idea/
+.vscode/
+.DS_Store
+*.iml
