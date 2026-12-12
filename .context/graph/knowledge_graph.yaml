@@ -84,6 +84,7 @@ nodes:
       - packages/youversion_sdk/test/user_resources_test.dart
       - packages/youversion_sdk/test/media_search_metadata_test.dart
       - packages/youversion_sdk/test/client_composition_test.dart
+      - packages/youversion_sdk/test/live_api_smoke_test.dart
     contracts: [l0_nano_service_core, l1_youversion_domain_services]
 
   - id: youversion_mfe_bridge

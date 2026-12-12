@@ -157,6 +157,34 @@ void main() {
           ),
         );
 
+        // Apigee fault envelope body
+        final apigeeTransport = HttpYouVersionTransport(
+          config: YouVersionClientConfig.production(appKey: 'bad-key'),
+          httpClient: MockClient(
+            (_) async => http.Response(
+              jsonEncode(<String, Object?>{
+                'fault': <String, Object?>{
+                  'faultstring': 'Invalid ApiKey',
+                  'detail': <String, Object?>{
+                    'errorcode': 'oauth.v2.InvalidApiKey',
+                  },
+                },
+              }),
+              401,
+            ),
+          ),
+        );
+        await expectLater(
+          () => apigeeTransport.getJson('/v1/verse-of-the-days/1'),
+          throwsA(
+            isA<YouVersionApiException>()
+                .having((e) => e.statusCode, 'statusCode', 401)
+                .having((e) => e.isAuthError, 'isAuthError', isTrue)
+                .having((e) => e.code, 'code', 'oauth.v2.InvalidApiKey')
+                .having((e) => e.message, 'message', 'Invalid ApiKey'),
+          ),
+        );
+
         // Invalid JSON on 200
         final badJsonTransport = HttpYouVersionTransport(
           config: YouVersionClientConfig.production(appKey: 'k'),
