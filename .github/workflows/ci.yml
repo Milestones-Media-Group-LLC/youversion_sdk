@@ -44,6 +44,9 @@ jobs:
       - name: Check architectural invariants
         run: dart run tool/lint_invariants.dart
 
+      - name: Check OpenAPI lock parity (offline)
+        run: dart run tool/check_api_sync.dart --offline
+
       - name: Run workspace unit tests
         run: dart run melos run test
 

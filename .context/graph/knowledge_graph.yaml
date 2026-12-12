@@ -77,6 +77,14 @@ nodes:
       - packages/youversion_sdk/lib/organizations.dart
       - packages/youversion_sdk/lib/src/services/organizations/organizations_models.dart
       - packages/youversion_sdk/lib/src/services/organizations/organizations_service.dart
+      - packages/youversion_sdk/lib/testing.dart
+      - packages/youversion_sdk/lib/src/testing/fake_service_controller.dart
+      - packages/youversion_sdk/lib/src/testing/youversion_fixtures.dart
+      - packages/youversion_sdk/lib/src/testing/fake_scripture_services.dart
+      - packages/youversion_sdk/lib/src/testing/fake_user_services.dart
+      - packages/youversion_sdk/lib/src/testing/fake_discovery_services.dart
+      - packages/youversion_sdk/lib/src/testing/fake_catalog_services.dart
+      - packages/youversion_sdk/lib/src/testing/fake_youversion_client.dart
     related: [youversion_mfe_bridge, tooling_and_ci]
     tests:
       - packages/youversion_sdk/test/core_test.dart
@@ -84,6 +92,7 @@ nodes:
       - packages/youversion_sdk/test/user_resources_test.dart
       - packages/youversion_sdk/test/media_search_metadata_test.dart
       - packages/youversion_sdk/test/client_composition_test.dart
+      - packages/youversion_sdk/test/testing_fakes_test.dart
       - packages/youversion_sdk/test/live_api_smoke_test.dart
     contracts: [l0_nano_service_core, l1_youversion_domain_services]
 
@@ -118,7 +127,12 @@ nodes:
       - README.md
       - tool/lint_invariants.dart
       - tool/src/barberism_check.dart
+      - tool/check_api_sync.dart
+      - tool/src/openapi_scraper.dart
+      - tool/src/api_diff.dart
+      - .context/contracts/youversion_openapi.lock.json
       - .github/workflows/ci.yml
+      - .github/workflows/api-sync.yml
     related: [youversion_contract, youversion_sdk, youversion_mfe_bridge]
     tests: []
-    contracts: []
+    contracts: [upstream_youversion_openapi_lock]

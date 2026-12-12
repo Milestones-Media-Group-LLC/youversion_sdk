@@ -1,0 +1,2947 @@
+{
+  "source": "https://developers.youversion.com/api/",
+  "api_version": "v1",
+  "slugs": [
+    "apps",
+    "audio-bibles",
+    "bibles",
+    "data-exchange",
+    "fonts",
+    "highlights",
+    "images",
+    "languages",
+    "licenses",
+    "notes",
+    "organizations",
+    "permissions",
+    "search",
+    "verse-of-the-days",
+    "videos"
+  ],
+  "endpoints": {
+    "DELETE /v1/highlights/{passage_id_path}": {
+      "tag": "highlights",
+      "deprecated": false,
+      "has_request_body": true,
+      "parameters": [
+        {
+          "name": "passage_id_path",
+          "in": "path",
+          "required": true
+        },
+        {
+          "name": "bible_id",
+          "in": "query",
+          "required": true
+        }
+      ],
+      "responses": [
+        "204",
+        "4XX",
+        "5XX"
+      ]
+    },
+    "DELETE /v1/notes/{note_id}": {
+      "tag": "notes",
+      "deprecated": false,
+      "has_request_body": true,
+      "parameters": [
+        {
+          "name": "note_id",
+          "in": "path",
+          "required": true
+        }
+      ],
+      "responses": [
+        "204",
+        "400",
+        "404",
+        "4XX",
+        "5XX"
+      ]
+    },
+    "GET /data-exchange": {
+      "tag": "data exchange",
+      "deprecated": false,
+      "has_request_body": true,
+      "parameters": [
+        {
+          "name": "token",
+          "in": "query",
+          "required": true
+        },
+        {
+          "name": "x-yvp-app-id",
+          "in": "query",
+          "required": false
+        },
+        {
+          "name": "x-yvp-app-key",
+          "in": "query",
+          "required": false
+        }
+      ],
+      "responses": [
+        "200",
+        "303",
+        "400",
+        "401"
+      ]
+    },
+    "GET /v1/apps/{app_id}": {
+      "tag": "apps",
+      "deprecated": false,
+      "has_request_body": true,
+      "parameters": [
+        {
+          "name": "app_id",
+          "in": "path",
+          "required": true
+        }
+      ],
+      "responses": [
+        "200",
+        "404",
+        "4XX",
+        "5XX"
+      ]
+    },
+    "GET /v1/apps/{app_id}/permissions": {
+      "tag": "permissions",
+      "deprecated": false,
+      "has_request_body": true,
+      "parameters": [
+        {
+          "name": "app_id",
+          "in": "path",
+          "required": true
+        }
+      ],
+      "responses": [
+        "200",
+        "4XX",
+        "5XX"
+      ]
+    },
+    "GET /v1/audio-bibles": {
+      "tag": "audio bibles",
+      "deprecated": false,
+      "has_request_body": true,
+      "parameters": [
+        {
+          "name": "bible_id",
+          "in": "query",
+          "required": false
+        },
+        {
+          "name": "language_ranges[]",
+          "in": "query",
+          "required": false
+        },
+        {
+          "name": "page_size",
+          "in": "query",
+          "required": false
+        },
+        {
+          "name": "page_token",
+          "in": "query",
+          "required": false
+        },
+        {
+          "name": "stable_ids[]",
+          "in": "query",
+          "required": false
+        }
+      ],
+      "responses": [
+        "200",
+        "204",
+        "400",
+        "422",
+        "4XX",
+        "5XX"
+      ]
+    },
+    "GET /v1/audio-bibles/{audio_bible_id}": {
+      "tag": "audio bibles",
+      "deprecated": false,
+      "has_request_body": true,
+      "parameters": [
+        {
+          "name": "audio_bible_id",
+          "in": "path",
+          "required": true
+        }
+      ],
+      "responses": [
+        "200",
+        "404",
+        "4XX",
+        "5XX"
+      ]
+    },
+    "GET /v1/audio-bibles/{audio_bible_id}/books": {
+      "tag": "audio bibles",
+      "deprecated": false,
+      "has_request_body": true,
+      "parameters": [
+        {
+          "name": "audio_bible_id",
+          "in": "path",
+          "required": true
+        }
+      ],
+      "responses": [
+        "200",
+        "404",
+        "4XX",
+        "5XX"
+      ]
+    },
+    "GET /v1/audio-bibles/{audio_bible_id}/books/{book_id}": {
+      "tag": "audio bibles",
+      "deprecated": false,
+      "has_request_body": true,
+      "parameters": [
+        {
+          "name": "audio_bible_id",
+          "in": "path",
+          "required": true
+        },
+        {
+          "name": "book_id",
+          "in": "path",
+          "required": true
+        }
+      ],
+      "responses": [
+        "200",
+        "404",
+        "4XX",
+        "5XX"
+      ]
+    },
+    "GET /v1/audio-bibles/{audio_bible_id}/books/{book_id}/chapters": {
+      "tag": "audio bibles",
+      "deprecated": false,
+      "has_request_body": true,
+      "parameters": [
+        {
+          "name": "audio_bible_id",
+          "in": "path",
+          "required": true
+        },
+        {
+          "name": "book_id",
+          "in": "path",
+          "required": true
+        }
+      ],
+      "responses": [
+        "200",
+        "404",
+        "4XX",
+        "5XX"
+      ]
+    },
+    "GET /v1/audio-bibles/{audio_bible_id}/books/{book_id}/chapters/{chapter_id}": {
+      "tag": "audio bibles",
+      "deprecated": false,
+      "has_request_body": true,
+      "parameters": [
+        {
+          "name": "audio_bible_id",
+          "in": "path",
+          "required": true
+        },
+        {
+          "name": "book_id",
+          "in": "path",
+          "required": true
+        },
+        {
+          "name": "chapter_id",
+          "in": "path",
+          "required": true
+        }
+      ],
+      "responses": [
+        "200",
+        "404",
+        "4XX",
+        "5XX"
+      ]
+    },
+    "GET /v1/audio-bibles/{audio_bible_id}/index": {
+      "tag": "audio bibles",
+      "deprecated": false,
+      "has_request_body": true,
+      "parameters": [
+        {
+          "name": "audio_bible_id",
+          "in": "path",
+          "required": true
+        }
+      ],
+      "responses": [
+        "200",
+        "404",
+        "4XX",
+        "5XX"
+      ]
+    },
+    "GET /v1/bibles": {
+      "tag": "bibles",
+      "deprecated": false,
+      "has_request_body": true,
+      "parameters": [
+        {
+          "name": "all_available",
+          "in": "query",
+          "required": false
+        },
+        {
+          "name": "fields[]",
+          "in": "query",
+          "required": false
+        },
+        {
+          "name": "language_ranges[]",
+          "in": "query",
+          "required": true
+        },
+        {
+          "name": "license_id",
+          "in": "query",
+          "required": false
+        },
+        {
+          "name": "page_size",
+          "in": "query",
+          "required": false
+        },
+        {
+          "name": "page_token",
+          "in": "query",
+          "required": false
+        }
+      ],
+      "responses": [
+        "200",
+        "204",
+        "4XX",
+        "5XX"
+      ]
+    },
+    "GET /v1/bibles/{bible_id_path}": {
+      "tag": "bibles",
+      "deprecated": false,
+      "has_request_body": true,
+      "parameters": [
+        {
+          "name": "bible_id_path",
+          "in": "path",
+          "required": true
+        }
+      ],
+      "responses": [
+        "200",
+        "4XX",
+        "5XX"
+      ]
+    },
+    "GET /v1/bibles/{bible_id_path}/books": {
+      "tag": "bibles",
+      "deprecated": false,
+      "has_request_body": true,
+      "parameters": [
+        {
+          "name": "bible_id_path",
+          "in": "path",
+          "required": true
+        },
+        {
+          "name": "canon",
+          "in": "query",
+          "required": false
+        }
+      ],
+      "responses": [
+        "200",
+        "204",
+        "4XX",
+        "5XX"
+      ]
+    },
+    "GET /v1/bibles/{bible_id_path}/books/{book_id}": {
+      "tag": "bibles",
+      "deprecated": false,
+      "has_request_body": true,
+      "parameters": [
+        {
+          "name": "bible_id_path",
+          "in": "path",
+          "required": true
+        },
+        {
+          "name": "book_id",
+          "in": "path",
+          "required": true
+        }
+      ],
+      "responses": [
+        "200",
+        "4XX",
+        "5XX"
+      ]
+    },
+    "GET /v1/bibles/{bible_id_path}/books/{book_id}/chapters": {
+      "tag": "bibles",
+      "deprecated": false,
+      "has_request_body": true,
+      "parameters": [
+        {
+          "name": "bible_id_path",
+          "in": "path",
+          "required": true
+        },
+        {
+          "name": "book_id",
+          "in": "path",
+          "required": true
+        }
+      ],
+      "responses": [
+        "200",
+        "204",
+        "4XX",
+        "5XX"
+      ]
+    },
+    "GET /v1/bibles/{bible_id_path}/books/{book_id}/chapters/{chapter_id}": {
+      "tag": "bibles",
+      "deprecated": false,
+      "has_request_body": true,
+      "parameters": [
+        {
+          "name": "bible_id_path",
+          "in": "path",
+          "required": true
+        },
+        {
+          "name": "book_id",
+          "in": "path",
+          "required": true
+        },
+        {
+          "name": "chapter_id",
+          "in": "path",
+          "required": true
+        }
+      ],
+      "responses": [
+        "200",
+        "4XX",
+        "5XX"
+      ]
+    },
+    "GET /v1/bibles/{bible_id_path}/books/{book_id}/chapters/{chapter_id}/verses": {
+      "tag": "bibles",
+      "deprecated": false,
+      "has_request_body": true,
+      "parameters": [
+        {
+          "name": "bible_id_path",
+          "in": "path",
+          "required": true
+        },
+        {
+          "name": "book_id",
+          "in": "path",
+          "required": true
+        },
+        {
+          "name": "chapter_id",
+          "in": "path",
+          "required": true
+        }
+      ],
+      "responses": [
+        "200",
+        "204",
+        "4XX",
+        "5XX"
+      ]
+    },
+    "GET /v1/bibles/{bible_id_path}/books/{book_id}/chapters/{chapter_id}/verses/{verse_id}": {
+      "tag": "bibles",
+      "deprecated": false,
+      "has_request_body": true,
+      "parameters": [
+        {
+          "name": "bible_id_path",
+          "in": "path",
+          "required": true
+        },
+        {
+          "name": "book_id",
+          "in": "path",
+          "required": true
+        },
+        {
+          "name": "chapter_id",
+          "in": "path",
+          "required": true
+        },
+        {
+          "name": "verse_id",
+          "in": "path",
+          "required": true
+        }
+      ],
+      "responses": [
+        "200",
+        "4XX",
+        "5XX"
+      ]
+    },
+    "GET /v1/bibles/{bible_id_path}/index": {
+      "tag": "bibles",
+      "deprecated": false,
+      "has_request_body": true,
+      "parameters": [
+        {
+          "name": "bible_id_path",
+          "in": "path",
+          "required": true
+        }
+      ],
+      "responses": [
+        "200",
+        "4XX",
+        "5XX"
+      ]
+    },
+    "GET /v1/bibles/{bible_id_path}/passages/{passage_id_path}": {
+      "tag": "bibles",
+      "deprecated": false,
+      "has_request_body": true,
+      "parameters": [
+        {
+          "name": "bible_id_path",
+          "in": "path",
+          "required": true
+        },
+        {
+          "name": "passage_id_path",
+          "in": "path",
+          "required": true
+        },
+        {
+          "name": "format",
+          "in": "query",
+          "required": false
+        },
+        {
+          "name": "include_headings",
+          "in": "query",
+          "required": false
+        },
+        {
+          "name": "include_notes",
+          "in": "query",
+          "required": false
+        }
+      ],
+      "responses": [
+        "200",
+        "404",
+        "4XX",
+        "5XX"
+      ]
+    },
+    "GET /v1/fonts": {
+      "tag": "fonts",
+      "deprecated": false,
+      "has_request_body": true,
+      "parameters": [],
+      "responses": [
+        "200",
+        "4XX",
+        "5XX"
+      ]
+    },
+    "GET /v1/fonts/{font_id}": {
+      "tag": "fonts",
+      "deprecated": false,
+      "has_request_body": true,
+      "parameters": [
+        {
+          "name": "font_id",
+          "in": "path",
+          "required": true
+        }
+      ],
+      "responses": [
+        "200",
+        "4XX",
+        "5XX"
+      ]
+    },
+    "GET /v1/fonts/{font_id}/stylesheet": {
+      "tag": "fonts",
+      "deprecated": false,
+      "has_request_body": true,
+      "parameters": [
+        {
+          "name": "font_id",
+          "in": "path",
+          "required": true
+        }
+      ],
+      "responses": [
+        "200",
+        "4XX",
+        "5XX"
+      ]
+    },
+    "GET /v1/highlights": {
+      "tag": "highlights",
+      "deprecated": false,
+      "has_request_body": true,
+      "parameters": [
+        {
+          "name": "bible_id",
+          "in": "query",
+          "required": true
+        },
+        {
+          "name": "passage_id",
+          "in": "query",
+          "required": true
+        }
+      ],
+      "responses": [
+        "200",
+        "204",
+        "4XX",
+        "5XX"
+      ]
+    },
+    "GET /v1/images": {
+      "tag": "images",
+      "deprecated": false,
+      "has_request_body": true,
+      "parameters": [
+        {
+          "name": "language_ranges[]",
+          "in": "query",
+          "required": false
+        },
+        {
+          "name": "page_size",
+          "in": "query",
+          "required": false
+        },
+        {
+          "name": "page_token",
+          "in": "query",
+          "required": false
+        },
+        {
+          "name": "passage_id",
+          "in": "query",
+          "required": false
+        }
+      ],
+      "responses": [
+        "200",
+        "204",
+        "4XX",
+        "5XX"
+      ]
+    },
+    "GET /v1/images/{image_id}": {
+      "tag": "images",
+      "deprecated": false,
+      "has_request_body": true,
+      "parameters": [
+        {
+          "name": "image_id",
+          "in": "path",
+          "required": true
+        }
+      ],
+      "responses": [
+        "200",
+        "4XX",
+        "5XX"
+      ]
+    },
+    "GET /v1/languages": {
+      "tag": "languages",
+      "deprecated": false,
+      "has_request_body": true,
+      "parameters": [
+        {
+          "name": "Accept-Language",
+          "in": "header",
+          "required": false
+        },
+        {
+          "name": "bibles_available",
+          "in": "query",
+          "required": false
+        },
+        {
+          "name": "country",
+          "in": "query",
+          "required": false
+        },
+        {
+          "name": "fields[]",
+          "in": "query",
+          "required": false
+        },
+        {
+          "name": "images_available",
+          "in": "query",
+          "required": false
+        },
+        {
+          "name": "page_size",
+          "in": "query",
+          "required": false
+        },
+        {
+          "name": "page_token",
+          "in": "query",
+          "required": false
+        }
+      ],
+      "responses": [
+        "200",
+        "204",
+        "4XX",
+        "5XX"
+      ]
+    },
+    "GET /v1/languages/{language_id}": {
+      "tag": "languages",
+      "deprecated": false,
+      "has_request_body": true,
+      "parameters": [
+        {
+          "name": "Accept-Language",
+          "in": "header",
+          "required": false
+        },
+        {
+          "name": "language_id",
+          "in": "path",
+          "required": true
+        }
+      ],
+      "responses": [
+        "200",
+        "301",
+        "4XX",
+        "5XX"
+      ]
+    },
+    "GET /v1/licenses": {
+      "tag": "licenses",
+      "deprecated": false,
+      "has_request_body": true,
+      "parameters": [
+        {
+          "name": "all_available",
+          "in": "query",
+          "required": false
+        },
+        {
+          "name": "bible_id",
+          "in": "query",
+          "required": false
+        },
+        {
+          "name": "content_type",
+          "in": "query",
+          "required": false
+        },
+        {
+          "name": "developer_id",
+          "in": "query",
+          "required": false
+        }
+      ],
+      "responses": [
+        "200",
+        "204",
+        "401",
+        "403",
+        "4XX",
+        "503"
+      ]
+    },
+    "GET /v1/notes": {
+      "tag": "notes",
+      "deprecated": false,
+      "has_request_body": true,
+      "parameters": [
+        {
+          "name": "bible_id",
+          "in": "query",
+          "required": false
+        },
+        {
+          "name": "page_size",
+          "in": "query",
+          "required": false
+        },
+        {
+          "name": "page_token",
+          "in": "query",
+          "required": false
+        },
+        {
+          "name": "passage_id",
+          "in": "query",
+          "required": false
+        }
+      ],
+      "responses": [
+        "200",
+        "204",
+        "400",
+        "4XX",
+        "5XX"
+      ]
+    },
+    "GET /v1/notes/{note_id}": {
+      "tag": "notes",
+      "deprecated": false,
+      "has_request_body": true,
+      "parameters": [
+        {
+          "name": "note_id",
+          "in": "path",
+          "required": true
+        }
+      ],
+      "responses": [
+        "200",
+        "400",
+        "404",
+        "4XX",
+        "5XX"
+      ]
+    },
+    "GET /v1/organizations": {
+      "tag": "organizations",
+      "deprecated": false,
+      "has_request_body": true,
+      "parameters": [
+        {
+          "name": "Accept-Language",
+          "in": "header",
+          "required": false
+        },
+        {
+          "name": "bible_ids[]",
+          "in": "query",
+          "required": false
+        },
+        {
+          "name": "fields[]",
+          "in": "query",
+          "required": false
+        },
+        {
+          "name": "page_size",
+          "in": "query",
+          "required": false
+        },
+        {
+          "name": "page_token",
+          "in": "query",
+          "required": false
+        }
+      ],
+      "responses": [
+        "200",
+        "204",
+        "4XX",
+        "5XX"
+      ]
+    },
+    "GET /v1/organizations/{organization_id}": {
+      "tag": "organizations",
+      "deprecated": false,
+      "has_request_body": true,
+      "parameters": [
+        {
+          "name": "Accept-Language",
+          "in": "header",
+          "required": false
+        },
+        {
+          "name": "organization_id",
+          "in": "path",
+          "required": true
+        }
+      ],
+      "responses": [
+        "200",
+        "4XX",
+        "5XX"
+      ]
+    },
+    "GET /v1/organizations/{organization_id}/bibles": {
+      "tag": "organizations",
+      "deprecated": false,
+      "has_request_body": true,
+      "parameters": [
+        {
+          "name": "organization_id",
+          "in": "path",
+          "required": true
+        },
+        {
+          "name": "page_size",
+          "in": "query",
+          "required": false
+        },
+        {
+          "name": "page_token",
+          "in": "query",
+          "required": false
+        }
+      ],
+      "responses": [
+        "200",
+        "4XX",
+        "5XX"
+      ]
+    },
+    "GET /v1/organizations/{organization_id}/playlists": {
+      "tag": "organizations",
+      "deprecated": false,
+      "has_request_body": true,
+      "parameters": [
+        {
+          "name": "Accept-Language",
+          "in": "header",
+          "required": false
+        },
+        {
+          "name": "organization_id",
+          "in": "path",
+          "required": true
+        },
+        {
+          "name": "fields[]",
+          "in": "query",
+          "required": false
+        },
+        {
+          "name": "page_size",
+          "in": "query",
+          "required": false
+        },
+        {
+          "name": "page_token",
+          "in": "query",
+          "required": false
+        }
+      ],
+      "responses": [
+        "200",
+        "204",
+        "4XX",
+        "5XX"
+      ]
+    },
+    "GET /v1/organizations/{organization_id}/playlists/{playlist_id}": {
+      "tag": "organizations",
+      "deprecated": false,
+      "has_request_body": true,
+      "parameters": [
+        {
+          "name": "Accept-Language",
+          "in": "header",
+          "required": false
+        },
+        {
+          "name": "organization_id",
+          "in": "path",
+          "required": true
+        },
+        {
+          "name": "playlist_id",
+          "in": "path",
+          "required": true
+        }
+      ],
+      "responses": [
+        "200",
+        "4XX",
+        "5XX"
+      ]
+    },
+    "GET /v1/search-images": {
+      "tag": "search",
+      "deprecated": false,
+      "has_request_body": true,
+      "parameters": [
+        {
+          "name": "bible_id",
+          "in": "query",
+          "required": true
+        },
+        {
+          "name": "page_size",
+          "in": "query",
+          "required": false
+        },
+        {
+          "name": "page_token",
+          "in": "query",
+          "required": false
+        },
+        {
+          "name": "query",
+          "in": "query",
+          "required": true
+        }
+      ],
+      "responses": [
+        "200",
+        "4XX",
+        "5XX"
+      ]
+    },
+    "GET /v1/search-queries": {
+      "tag": "search",
+      "deprecated": false,
+      "has_request_body": true,
+      "parameters": [
+        {
+          "name": "language_ranges[]",
+          "in": "query",
+          "required": true
+        },
+        {
+          "name": "query",
+          "in": "query",
+          "required": false
+        },
+        {
+          "name": "trending",
+          "in": "query",
+          "required": false
+        }
+      ],
+      "responses": [
+        "200",
+        "204",
+        "4XX",
+        "5XX"
+      ]
+    },
+    "GET /v1/search-topics": {
+      "tag": "search",
+      "deprecated": false,
+      "has_request_body": true,
+      "parameters": [
+        {
+          "name": "language_ranges[]",
+          "in": "query",
+          "required": true
+        },
+        {
+          "name": "query",
+          "in": "query",
+          "required": true
+        }
+      ],
+      "responses": [
+        "200",
+        "4XX",
+        "5XX"
+      ]
+    },
+    "GET /v1/search-unified": {
+      "tag": "search",
+      "deprecated": false,
+      "has_request_body": true,
+      "parameters": [
+        {
+          "name": "bible_id",
+          "in": "query",
+          "required": true
+        },
+        {
+          "name": "fields[]",
+          "in": "query",
+          "required": false
+        },
+        {
+          "name": "language_ranges[]",
+          "in": "query",
+          "required": true
+        },
+        {
+          "name": "query",
+          "in": "query",
+          "required": true
+        },
+        {
+          "name": "user_intent",
+          "in": "query",
+          "required": false
+        }
+      ],
+      "responses": [
+        "200",
+        "4XX",
+        "5XX"
+      ]
+    },
+    "GET /v1/search-verses": {
+      "tag": "search",
+      "deprecated": false,
+      "has_request_body": true,
+      "parameters": [
+        {
+          "name": "bible_id",
+          "in": "query",
+          "required": true
+        },
+        {
+          "name": "page_size",
+          "in": "query",
+          "required": false
+        },
+        {
+          "name": "page_token",
+          "in": "query",
+          "required": false
+        },
+        {
+          "name": "query",
+          "in": "query",
+          "required": true
+        },
+        {
+          "name": "user_intent",
+          "in": "query",
+          "required": false
+        }
+      ],
+      "responses": [
+        "200",
+        "4XX",
+        "5XX"
+      ]
+    },
+    "GET /v1/search-videos": {
+      "tag": "search",
+      "deprecated": false,
+      "has_request_body": true,
+      "parameters": [
+        {
+          "name": "Accept-Language",
+          "in": "header",
+          "required": false
+        },
+        {
+          "name": "organization_ids[]",
+          "in": "query",
+          "required": false
+        },
+        {
+          "name": "page_size",
+          "in": "query",
+          "required": false
+        },
+        {
+          "name": "page_token",
+          "in": "query",
+          "required": false
+        },
+        {
+          "name": "query",
+          "in": "query",
+          "required": true
+        }
+      ],
+      "responses": [
+        "200",
+        "424",
+        "4XX",
+        "5XX"
+      ]
+    },
+    "GET /v1/verse-of-the-days": {
+      "tag": "verse of the days",
+      "deprecated": false,
+      "has_request_body": true,
+      "parameters": [
+        {
+          "name": "language_ranges[]",
+          "in": "query",
+          "required": false
+        }
+      ],
+      "responses": [
+        "200",
+        "204",
+        "4XX",
+        "5XX"
+      ]
+    },
+    "GET /v1/verse-of-the-days/{day}": {
+      "tag": "verse of the days",
+      "deprecated": false,
+      "has_request_body": true,
+      "parameters": [
+        {
+          "name": "day",
+          "in": "path",
+          "required": true
+        },
+        {
+          "name": "language_ranges[]",
+          "in": "query",
+          "required": false
+        }
+      ],
+      "responses": [
+        "200",
+        "4XX",
+        "5XX"
+      ]
+    },
+    "GET /v1/videos": {
+      "tag": "videos",
+      "deprecated": false,
+      "has_request_body": true,
+      "parameters": [
+        {
+          "name": "Accept-Language",
+          "in": "header",
+          "required": false
+        },
+        {
+          "name": "language_ranges[]",
+          "in": "query",
+          "required": false
+        },
+        {
+          "name": "organization_ids[]",
+          "in": "query",
+          "required": false
+        },
+        {
+          "name": "page_size",
+          "in": "query",
+          "required": false
+        },
+        {
+          "name": "page_token",
+          "in": "query",
+          "required": false
+        },
+        {
+          "name": "playlist_ids[]",
+          "in": "query",
+          "required": false
+        },
+        {
+          "name": "runtime_ranges[]",
+          "in": "query",
+          "required": false
+        }
+      ],
+      "responses": [
+        "200",
+        "204",
+        "424",
+        "4XX",
+        "5XX"
+      ]
+    },
+    "GET /v1/videos/{video_id}": {
+      "tag": "videos",
+      "deprecated": false,
+      "has_request_body": true,
+      "parameters": [
+        {
+          "name": "Accept-Language",
+          "in": "header",
+          "required": false
+        },
+        {
+          "name": "video_id",
+          "in": "path",
+          "required": true
+        }
+      ],
+      "responses": [
+        "200",
+        "4XX",
+        "5XX"
+      ]
+    },
+    "PATCH /v1/notes/{note_id}": {
+      "tag": "notes",
+      "deprecated": false,
+      "has_request_body": true,
+      "parameters": [
+        {
+          "name": "note_id",
+          "in": "path",
+          "required": true
+        }
+      ],
+      "responses": [
+        "200",
+        "400",
+        "404",
+        "4XX",
+        "5XX"
+      ]
+    },
+    "POST /data-exchange": {
+      "tag": "data exchange",
+      "deprecated": false,
+      "has_request_body": true,
+      "parameters": [
+        {
+          "name": "Authorization",
+          "in": "header",
+          "required": false
+        },
+        {
+          "name": "token",
+          "in": "query",
+          "required": false
+        },
+        {
+          "name": "x-yvp-app-id",
+          "in": "query",
+          "required": false
+        },
+        {
+          "name": "x-yvp-app-key",
+          "in": "query",
+          "required": false
+        }
+      ],
+      "responses": [
+        "303",
+        "400",
+        "401",
+        "404"
+      ]
+    },
+    "POST /data-exchange/token": {
+      "tag": "data exchange",
+      "deprecated": false,
+      "has_request_body": true,
+      "parameters": [
+        {
+          "name": "Authorization",
+          "in": "header",
+          "required": true
+        },
+        {
+          "name": "x-yvp-app-id",
+          "in": "query",
+          "required": false
+        },
+        {
+          "name": "x-yvp-app-key",
+          "in": "query",
+          "required": false
+        }
+      ],
+      "responses": [
+        "201",
+        "400",
+        "401",
+        "404",
+        "422"
+      ]
+    },
+    "POST /v1/highlights": {
+      "tag": "highlights",
+      "deprecated": false,
+      "has_request_body": true,
+      "parameters": [],
+      "responses": [
+        "201",
+        "4XX",
+        "5XX"
+      ]
+    },
+    "POST /v1/notes": {
+      "tag": "notes",
+      "deprecated": false,
+      "has_request_body": true,
+      "parameters": [],
+      "responses": [
+        "201",
+        "400",
+        "4XX",
+        "5XX"
+      ]
+    }
+  },
+  "schemas": {
+    "AppSummaries": {
+      "type": "object",
+      "required": [
+        "data"
+      ],
+      "properties": {
+        "data": {
+          "type": "array",
+          "items_type": "object"
+        }
+      }
+    },
+    "AppSummary": {
+      "type": "object",
+      "required": [
+        "app_id",
+        "name"
+      ],
+      "properties": {
+        "app_id": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "development",
+            "live",
+            "archived"
+          ]
+        },
+        "website_url": {
+          "type": "string"
+        }
+      }
+    },
+    "AudioBible": {
+      "type": "object",
+      "required": [
+        "bible_ids",
+        "copyright",
+        "dramatized",
+        "has_timings",
+        "id",
+        "language_tag",
+        "organization_id",
+        "stable_id",
+        "title"
+      ],
+      "properties": {
+        "bible_ids": {
+          "type": "array",
+          "items_type": "integer"
+        },
+        "copyright": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "dramatized": {
+          "type": "boolean"
+        },
+        "has_timings": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": "string"
+        },
+        "language_tag": {
+          "type": "string"
+        },
+        "organization_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "stable_id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      }
+    },
+    "AudioBibles": {
+      "type": "object",
+      "required": [
+        "data",
+        "total_size"
+      ],
+      "properties": {
+        "data": {
+          "type": "array",
+          "items_type": "object"
+        },
+        "next_page_token": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "total_size": {
+          "type": "integer"
+        }
+      }
+    },
+    "AudioChapter": {
+      "type": "object",
+      "required": [
+        "duration_ms",
+        "id",
+        "passage_id",
+        "playback_sources",
+        "timings"
+      ],
+      "properties": {
+        "duration_ms": {
+          "type": "integer"
+        },
+        "id": {
+          "type": "string"
+        },
+        "passage_id": {
+          "type": "string"
+        },
+        "playback_sources": {
+          "type": "array",
+          "items_type": "object"
+        },
+        "timings": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items_type": "object"
+        }
+      }
+    },
+    "AudioPlaybackSource": {
+      "type": "object",
+      "required": [
+        "format",
+        "url"
+      ],
+      "properties": {
+        "format": {
+          "type": "string",
+          "enum": [
+            "hls",
+            "mp3"
+          ]
+        },
+        "url": {
+          "type": "string"
+        }
+      }
+    },
+    "AudioTiming": {
+      "type": "object",
+      "required": [
+        "end_ms",
+        "passage_id",
+        "start_ms"
+      ],
+      "properties": {
+        "end_ms": {
+          "type": "integer"
+        },
+        "passage_id": {
+          "type": "string"
+        },
+        "start_ms": {
+          "type": "integer"
+        }
+      }
+    },
+    "Bible": {
+      "type": "object",
+      "properties": {
+        "abbreviation": {
+          "type": "string"
+        },
+        "books": {
+          "type": "array",
+          "items_type": "string"
+        },
+        "copyright": {
+          "type": "string"
+        },
+        "id": {
+          "type": "integer"
+        },
+        "info": {
+          "type": "string"
+        },
+        "language_tag": {
+          "type": "string"
+        },
+        "localized_abbreviation": {
+          "type": "string"
+        },
+        "localized_title": {
+          "type": "string"
+        },
+        "organization_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "promotional_content": {
+          "type": "string"
+        },
+        "publisher_name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "publisher_url": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "youversion_deep_link": {
+          "type": "string"
+        }
+      }
+    },
+    "BibleIndex": {
+      "type": "object",
+      "properties": {
+        "books": {
+          "type": "array",
+          "items_type": "object"
+        },
+        "text_direction": {
+          "type": "string"
+        }
+      }
+    },
+    "Bibles": {
+      "type": "object",
+      "required": [
+        "data"
+      ],
+      "properties": {
+        "data": {
+          "type": "array",
+          "items_type": "object"
+        },
+        "next_page_token": {
+          "type": "string"
+        },
+        "total_size": {
+          "type": "integer"
+        }
+      }
+    },
+    "Book": {
+      "type": "object",
+      "properties": {
+        "abbreviation": {
+          "type": "string"
+        },
+        "canon": {
+          "type": "string",
+          "enum": [
+            "new_testament",
+            "old_testament",
+            "deuterocanon"
+          ]
+        },
+        "chapters": {
+          "type": "array",
+          "items_type": "object"
+        },
+        "full_title": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "intro": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "title": {
+          "type": "string"
+        }
+      }
+    },
+    "Books": {
+      "type": "object",
+      "required": [
+        "data"
+      ],
+      "properties": {
+        "data": {
+          "type": "array",
+          "items_type": "object"
+        }
+      }
+    },
+    "Chapter": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "passage_id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "verses": {
+          "type": "array",
+          "items_type": "object"
+        }
+      }
+    },
+    "Chapters": {
+      "type": "object",
+      "required": [
+        "data"
+      ],
+      "properties": {
+        "data": {
+          "type": "array",
+          "items_type": "object"
+        }
+      }
+    },
+    "DataExchangeToken": {
+      "type": "object",
+      "required": [
+        "expires_in",
+        "token",
+        "token_type"
+      ],
+      "properties": {
+        "expires_in": {
+          "type": "integer"
+        },
+        "token": {
+          "type": "string"
+        },
+        "token_type": {
+          "type": "string",
+          "enum": [
+            "data_exchange"
+          ]
+        }
+      }
+    },
+    "DataExchangeTokenCreate": {
+      "type": "object",
+      "required": [
+        "requested_permissions"
+      ],
+      "properties": {
+        "requested_permissions": {
+          "type": "array",
+          "items_type": "string"
+        }
+      }
+    },
+    "Error": {
+      "type": "object",
+      "required": [
+        "message"
+      ],
+      "properties": {
+        "message": {
+          "type": "string"
+        }
+      }
+    },
+    "Font": {
+      "type": "object",
+      "required": [
+        "family",
+        "id",
+        "slug",
+        "variants"
+      ],
+      "properties": {
+        "family": {
+          "type": "string"
+        },
+        "id": {
+          "type": "integer"
+        },
+        "slug": {
+          "type": "string"
+        },
+        "variants": {
+          "type": "array",
+          "items_type": "object"
+        }
+      }
+    },
+    "FontSource": {
+      "type": "object",
+      "required": [
+        "format",
+        "url"
+      ],
+      "properties": {
+        "format": {
+          "type": "string",
+          "enum": [
+            "woff2",
+            "ttf"
+          ]
+        },
+        "url": {
+          "type": "string"
+        }
+      }
+    },
+    "FontVariant": {
+      "type": "object",
+      "required": [
+        "sources",
+        "style",
+        "weight"
+      ],
+      "properties": {
+        "sources": {
+          "type": "array",
+          "items_type": "object"
+        },
+        "style": {
+          "type": "string",
+          "enum": [
+            "normal",
+            "italic"
+          ]
+        },
+        "weight": {
+          "type": "integer",
+          "enum": [
+            "400",
+            "500",
+            "700"
+          ]
+        }
+      }
+    },
+    "Fonts": {
+      "type": "object",
+      "required": [
+        "data"
+      ],
+      "properties": {
+        "data": {
+          "type": "array",
+          "items_type": "object"
+        }
+      }
+    },
+    "Highlight": {
+      "type": "object",
+      "required": [
+        "bible_id",
+        "color",
+        "passage_id"
+      ],
+      "properties": {
+        "bible_id": {
+          "type": "integer"
+        },
+        "color": {
+          "type": "string"
+        },
+        "passage_id": {
+          "type": "string"
+        }
+      }
+    },
+    "HighlightCreateRequest": {
+      "type": "object",
+      "required": [
+        "highlight",
+        "request_id"
+      ],
+      "properties": {
+        "highlight": {
+          "type": "object"
+        },
+        "request_id": {
+          "type": "string"
+        }
+      }
+    },
+    "Highlights": {
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "array",
+          "items_type": "object"
+        }
+      }
+    },
+    "Image": {
+      "type": "object",
+      "required": [
+        "aspect_ratio",
+        "attribution",
+        "height",
+        "id",
+        "image_url",
+        "language_tag",
+        "passage_id",
+        "width"
+      ],
+      "properties": {
+        "aspect_ratio": {
+          "type": "number"
+        },
+        "attribution": {
+          "type": "string"
+        },
+        "height": {
+          "type": "integer"
+        },
+        "id": {
+          "type": "string"
+        },
+        "image_url": {
+          "type": "string"
+        },
+        "language_tag": {
+          "type": "string"
+        },
+        "passage_id": {
+          "type": "string"
+        },
+        "width": {
+          "type": "integer"
+        }
+      }
+    },
+    "Images": {
+      "type": "object",
+      "required": [
+        "data"
+      ],
+      "properties": {
+        "data": {
+          "type": "array",
+          "items_type": "object"
+        },
+        "next_page_token": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "total_size": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      }
+    },
+    "Language": {
+      "type": "object",
+      "required": [
+        "id",
+        "language"
+      ],
+      "properties": {
+        "aliases": {
+          "type": "array",
+          "items_type": "string"
+        },
+        "countries": {
+          "type": "array",
+          "items_type": "string"
+        },
+        "default_bible_id": {
+          "type": "integer"
+        },
+        "display_names": {
+          "type": "object"
+        },
+        "id": {
+          "type": "string"
+        },
+        "language": {
+          "type": "string"
+        },
+        "localized_name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "script": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "script_name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "scripts": {
+          "type": "array",
+          "items_type": "string"
+        },
+        "speaking_population": {
+          "type": "integer"
+        },
+        "text_direction": {
+          "type": "string",
+          "enum": [
+            "ltr",
+            "rtl"
+          ]
+        },
+        "variants": {
+          "type": "array",
+          "items_type": "string"
+        },
+        "writing_population": {
+          "type": "integer"
+        }
+      }
+    },
+    "Languages": {
+      "type": "object",
+      "required": [
+        "data"
+      ],
+      "properties": {
+        "data": {
+          "type": "array",
+          "items_type": "object"
+        },
+        "next_page_token": {
+          "type": "string"
+        },
+        "total_size": {
+          "type": "integer"
+        }
+      }
+    },
+    "License": {
+      "type": "object",
+      "properties": {
+        "agreed_dt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "bible_ids": {
+          "type": "array",
+          "items_type": "integer"
+        },
+        "content_types": {
+          "type": "object"
+        },
+        "html": {
+          "type": "string"
+        },
+        "id": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "organization_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "uri": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "version": {
+          "type": "integer"
+        },
+        "yvp_user_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "Licenses": {
+      "type": "object",
+      "required": [
+        "data"
+      ],
+      "properties": {
+        "data": {
+          "type": "array",
+          "items_type": "object"
+        }
+      }
+    },
+    "Note": {
+      "type": "object",
+      "required": [
+        "content",
+        "id",
+        "status"
+      ],
+      "properties": {
+        "color": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "content": {
+          "type": "string"
+        },
+        "created_dt": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "language_tag": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "passage": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "nullable": true
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "private",
+            "public"
+          ]
+        },
+        "tags": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items_type": "string"
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "updated_dt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "NoteCreateRequest": {
+      "type": "object",
+      "required": [
+        "content",
+        "request_id",
+        "status"
+      ],
+      "properties": {
+        "color": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "content": {
+          "type": "string"
+        },
+        "language_tag": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "passage": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "nullable": true
+        },
+        "request_id": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "private",
+            "public"
+          ]
+        },
+        "tags": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items_type": "string"
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "NotePassage": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "bible_id",
+        "passage_id"
+      ],
+      "properties": {
+        "bible_id": {
+          "type": "integer"
+        },
+        "passage_id": {
+          "type": "string"
+        }
+      }
+    },
+    "NoteUpdateRequest": {
+      "type": "object",
+      "properties": {
+        "color": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "content": {
+          "type": "string"
+        },
+        "language_tag": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "passage": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "nullable": true
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "private",
+            "public"
+          ]
+        },
+        "tags": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items_type": "string"
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "Notes": {
+      "type": "object",
+      "required": [
+        "data"
+      ],
+      "properties": {
+        "data": {
+          "type": "array",
+          "items_type": "object"
+        },
+        "next_page_token": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "Organization": {
+      "type": "object",
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "address": {
+          "type": "object"
+        },
+        "description": {
+          "type": "string"
+        },
+        "email": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "parent_organization_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "phone": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "primary_language": {
+          "type": "string"
+        },
+        "website_url": {
+          "type": "string"
+        }
+      }
+    },
+    "Organizations": {
+      "type": "object",
+      "required": [
+        "data"
+      ],
+      "properties": {
+        "data": {
+          "type": "array",
+          "items_type": "object"
+        },
+        "next_page_token": {
+          "type": "string"
+        }
+      }
+    },
+    "Passage": {
+      "type": "object",
+      "properties": {
+        "content": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "reference": {
+          "type": "string"
+        }
+      }
+    },
+    "Permissions": {
+      "type": "object",
+      "required": [
+        "permissions"
+      ],
+      "properties": {
+        "permissions": {
+          "type": "array",
+          "items_type": "string"
+        }
+      }
+    },
+    "Playlist": {
+      "type": "object",
+      "required": [
+        "description",
+        "id",
+        "title",
+        "total",
+        "type",
+        "videos"
+      ],
+      "properties": {
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "type": "integer"
+        },
+        "title": {
+          "type": "string"
+        },
+        "total": {
+          "type": "integer"
+        },
+        "type": {
+          "type": "string"
+        },
+        "videos": {
+          "type": "array",
+          "items_type": "string"
+        }
+      }
+    },
+    "Playlists": {
+      "type": "object",
+      "required": [
+        "data"
+      ],
+      "properties": {
+        "data": {
+          "type": "array",
+          "items_type": "object"
+        },
+        "next_page_token": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "PlaylistsSelection": {
+      "type": "object",
+      "required": [
+        "data"
+      ],
+      "properties": {
+        "data": {
+          "type": "array",
+          "items_type": "object"
+        },
+        "next_page_token": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "SearchImages": {
+      "type": "object",
+      "required": [
+        "images"
+      ],
+      "properties": {
+        "images": {
+          "type": "array",
+          "items_type": "object"
+        },
+        "next_page_token": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "SearchQueries": {
+      "type": "object",
+      "required": [
+        "data"
+      ],
+      "properties": {
+        "data": {
+          "type": "array",
+          "items_type": "object"
+        }
+      }
+    },
+    "SearchQuery": {
+      "type": "object",
+      "required": [
+        "text"
+      ],
+      "properties": {
+        "source": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "text": {
+          "type": "string"
+        }
+      }
+    },
+    "SearchResultImage": {
+      "type": "object",
+      "required": [
+        "id",
+        "passage_id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "passage_id": {
+          "type": "string"
+        }
+      }
+    },
+    "SearchResultTopic": {
+      "type": "object",
+      "required": [
+        "id",
+        "subtopics",
+        "text"
+      ],
+      "properties": {
+        "id": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "subtopics": {
+          "type": "array",
+          "items_type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      }
+    },
+    "SearchResultVerse": {
+      "type": "object",
+      "required": [
+        "reference"
+      ],
+      "properties": {
+        "reference": {
+          "type": "string"
+        }
+      }
+    },
+    "SearchResultVideo": {
+      "type": "object",
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      }
+    },
+    "SearchTopics": {
+      "type": "object",
+      "required": [
+        "did_you_mean",
+        "search_instead_for",
+        "topics",
+        "total_size"
+      ],
+      "properties": {
+        "did_you_mean": {
+          "type": "array",
+          "items_type": "string"
+        },
+        "search_instead_for": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "topics": {
+          "type": "array",
+          "items_type": "object"
+        },
+        "total_size": {
+          "type": "integer"
+        }
+      }
+    },
+    "SearchUnified": {
+      "type": "object",
+      "required": [
+        "did_you_mean",
+        "images",
+        "search_instead_for",
+        "topics",
+        "user_intent",
+        "verses",
+        "videos"
+      ],
+      "properties": {
+        "did_you_mean": {
+          "type": "array",
+          "items_type": "string"
+        },
+        "images": {
+          "type": "array",
+          "items_type": "object"
+        },
+        "search_instead_for": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "topics": {
+          "type": "array",
+          "items_type": "object"
+        },
+        "user_intent": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "verses": {
+          "type": "array",
+          "items_type": "object"
+        },
+        "videos": {
+          "type": "array",
+          "items_type": "object"
+        }
+      }
+    },
+    "SearchVerses": {
+      "type": "object",
+      "required": [
+        "did_you_mean",
+        "search_instead_for",
+        "user_intent",
+        "verses"
+      ],
+      "properties": {
+        "did_you_mean": {
+          "type": "array",
+          "items_type": "string"
+        },
+        "next_page_token": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "search_instead_for": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "user_intent": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "verses": {
+          "type": "array",
+          "items_type": "object"
+        }
+      }
+    },
+    "SearchVideos": {
+      "type": "object",
+      "required": [
+        "did_you_mean",
+        "search_instead_for",
+        "user_intent",
+        "videos"
+      ],
+      "properties": {
+        "did_you_mean": {
+          "type": "array",
+          "items_type": "string"
+        },
+        "next_page_token": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "search_instead_for": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "user_intent": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "videos": {
+          "type": "array",
+          "items_type": "object"
+        }
+      }
+    },
+    "Verse": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "passage_id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      }
+    },
+    "VerseOfTheDay": {
+      "type": "object",
+      "required": [
+        "day",
+        "image_id",
+        "passage_id"
+      ],
+      "properties": {
+        "day": {
+          "type": "integer"
+        },
+        "image_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "passage_id": {
+          "type": "string"
+        }
+      }
+    },
+    "VerseOfTheDays": {
+      "type": "object",
+      "required": [
+        "data"
+      ],
+      "properties": {
+        "data": {
+          "type": "array",
+          "items_type": "object"
+        }
+      }
+    },
+    "Verses": {
+      "type": "object",
+      "required": [
+        "data"
+      ],
+      "properties": {
+        "data": {
+          "type": "array",
+          "items_type": "object"
+        }
+      }
+    },
+    "Video": {
+      "type": "object",
+      "required": [
+        "id",
+        "playback_preview_sources",
+        "playback_sources"
+      ],
+      "properties": {
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "language_tag": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "organization_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "orientation": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "landscape",
+            "portrait"
+          ]
+        },
+        "passage_ids": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items_type": "string"
+        },
+        "playback_preview_sources": {
+          "type": "array",
+          "items_type": "object"
+        },
+        "playback_sources": {
+          "type": "array",
+          "items_type": "object"
+        },
+        "runtime": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "share_url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "thumbnail": {
+          "type": "object",
+          "nullable": true
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "VideoPlaybackSource": {
+      "type": "object",
+      "required": [
+        "format",
+        "url"
+      ],
+      "properties": {
+        "format": {
+          "type": "string",
+          "enum": [
+            "hls",
+            "webm",
+            "mp4",
+            "mp3"
+          ]
+        },
+        "url": {
+          "type": "string"
+        }
+      }
+    },
+    "VideoThumbnail": {
+      "type": "object",
+      "properties": {
+        "height": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "width": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      }
+    },
+    "Videos": {
+      "type": "object",
+      "required": [
+        "data",
+        "total_size"
+      ],
+      "properties": {
+        "data": {
+          "type": "array",
+          "items_type": "object"
+        },
+        "next_page_token": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "total_size": {
+          "type": "integer"
+        }
+      }
+    }
+  }
+}

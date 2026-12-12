@@ -6,6 +6,7 @@ import 'package:http/testing.dart';
 import 'package:test/test.dart';
 import 'package:youversion_contract/youversion_contract.dart';
 import 'package:youversion_mfe_bridge/youversion_mfe_bridge.dart';
+import 'package:youversion_sdk/testing.dart';
 import 'package:youversion_sdk/youversion_sdk.dart';
 
 void main() {
@@ -175,6 +176,38 @@ void main() {
         await mSub.cancel();
         await fSub.cancel();
         await host.dispose();
+      },
+    );
+
+    test(
+      'works seamlessly offline with FakeYouVersionClient from testing.dart',
+      () async {
+        final fake = FakeYouVersionClient.seeded();
+        final host = YouVersionMfeHost.start(client: fake.client);
+        addTearDown(host.dispose);
+
+        final res = await host.bus
+            .dispatch<GetBibleIntent, YouVersionJsonResult>(
+              const GetBibleIntent(12),
+            );
+        expect(res, isA<YouVersionCompleted<YouVersionJsonResult>>());
+        expect(
+          (res as YouVersionCompleted<YouVersionJsonResult>)
+              .result
+              .data['abbreviation'],
+          'ASV',
+        );
+
+        fake.controller.failNext(YouVersionFixtures.invalidApiKeyException());
+        final faultRes = await host.bus
+            .dispatch<GetVerseOfTheDayIntent, YouVersionJsonResult>(
+              const GetVerseOfTheDayIntent(1),
+            );
+        expect(faultRes, isA<YouVersionFaulted<YouVersionJsonResult>>());
+        expect(
+          (faultRes as YouVersionFaulted<YouVersionJsonResult>).code,
+          'oauth.v2.InvalidApiKey',
+        );
       },
     );
   });

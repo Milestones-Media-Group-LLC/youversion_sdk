@@ -15,8 +15,14 @@ dart analyze --fatal-infos
 # Verify architectural invariants INV-01..INV-08
 dart run tool/lint_invariants.dart
 
+# Verify committed OpenAPI lockfile matches SDK descriptor routes offline
+dart run tool/check_api_sync.dart --offline
+
 # Run all pure-Dart unit test suites across contracts and packages
 dart run melos run test
+
+# Optional: compare live YouVersion docs against OpenAPI lockfile and SDK routes
+dart run tool/check_api_sync.dart
 ```
 
 Or invoke the Taskfile verification bundle:

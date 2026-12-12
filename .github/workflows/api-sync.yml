@@ -1,0 +1,167 @@
+name: API Sync & Live Smoke
+
+on:
+  schedule:
+    # Weekly Monday 13:00 UTC upstream OpenAPI drift & live read-only check
+    - cron: '0 13 * * 1'
+  workflow_dispatch:
+    inputs:
+      run_live_smoke:
+        description: 'Run read-only live API smoke tests (requires YOUVERSION_API_KEY secret)'
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: api-sync-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  openapi-drift:
+    name: Check Upstream OpenAPI Drift
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dart-lang/setup-dart@v1
+
+      - name: Install workspace dependencies
+        run: dart pub get
+
+      - name: Compare live YouVersion docs with lockfile and SDK descriptors
+        id: sync
+        run: |
+          set +e
+          dart run tool/check_api_sync.dart --report-file api_drift_report.md
+          status=$?
+          set -e
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+          if [ "$status" -eq 1 ]; then
+            echo "OpenAPI sync check failed due to fetch or parse error."
+            exit 1
+          fi
+
+      - name: Upload drift report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: openapi-drift-report
+          path: api_drift_report.md
+          if-no-files-found: ignore
+
+      - name: Create, update, or close drift tracking issue
+        if: steps.sync.outputs.status == '2' || steps.sync.outputs.status == '0'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const title = '[api-sync] Upstream YouVersion OpenAPI drift detected';
+            const status = '${{ steps.sync.outputs.status }}';
+            const runUrl = `${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}`;
+
+            const { data: openIssues } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              per_page: 50,
+            });
+            const existing = openIssues.find(
+              (issue) => !issue.pull_request && issue.title === title
+            );
+
+            if (status === '0') {
+              if (existing) {
+                await github.rest.issues.createComment({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: existing.number,
+                  body: `Upstream YouVersion OpenAPI schema matches lockfile and SDK descriptors again in [workflow run](${runUrl}). Closing.`,
+                });
+                await github.rest.issues.update({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: existing.number,
+                  state: 'closed',
+                });
+              }
+              return;
+            }
+
+            let report = 'See workflow logs and uploaded drift report artifact.';
+            if (fs.existsSync('api_drift_report.md')) {
+              report = fs.readFileSync('api_drift_report.md', 'utf8').trim();
+              if (report.length > 60000) {
+                report = `${report.slice(0, 60000)}\n\n...(truncated)...`;
+              }
+            }
+
+            const body = [
+              `Upstream drift or SDK parity mismatch was detected in [API Sync workflow run](${runUrl}).`,
+              '',
+              '```text',
+              report,
+              '```',
+              '',
+              '### Remediation',
+              '1. Run `dart run tool/check_api_sync.dart --write-lock` if upstream schemas/routes changed intentionally after updating SDK descriptors/models.',
+              '2. Update contracts, models, and `package:youversion_sdk/testing.dart` fixtures/fakes as needed.',
+            ].join('\n');
+
+            if (existing) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: existing.number,
+                body,
+              });
+            } else {
+              await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title,
+                body,
+              });
+            }
+
+      - name: Fail check when unacknowledged schema drift exists
+        if: steps.sync.outputs.status == '2'
+        run: |
+          echo "Upstream YouVersion OpenAPI drift detected. Inspect the drift report or tracking issue."
+          exit 1
+
+  live-smoke:
+    name: Live Read-Only Smoke Tests
+    runs-on: ubuntu-latest
+    if: github.event_name == 'schedule' || inputs.run_live_smoke == true
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dart-lang/setup-dart@v1
+
+      - name: Check API key secret availability
+        id: key_check
+        env:
+          HAS_KEY: ${{ secrets.YOUVERSION_API_KEY != '' }}
+        run: echo "configured=${HAS_KEY}" >> "$GITHUB_OUTPUT"
+
+      - name: Skip notice when live key secret is absent
+        if: steps.key_check.outputs.configured != 'true'
+        run: echo "::notice::YOUVERSION_API_KEY secret is not configured; live API smoke tests skipped."
+
+      - name: Install workspace dependencies
+        if: steps.key_check.outputs.configured == 'true'
+        run: dart pub get
+
+      - name: Run full test suite including live read-only smoke tests
+        if: steps.key_check.outputs.configured == 'true'
+        env:
+          YOUVERSION_API_KEY: ${{ secrets.YOUVERSION_API_KEY }}
+        run: dart run melos run test
