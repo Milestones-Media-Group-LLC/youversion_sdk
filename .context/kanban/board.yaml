@@ -68,3 +68,35 @@ tasks:
         command: "dart format --output=none --set-exit-if-changed packages contracts tool && dart analyze --fatal-infos && dart run tool/lint_invariants.dart && dart run melos run test"
         result: "pass"
     blockers: []
+
+  - id: YV-003
+    title: Add package:youversion_sdk/testing.dart stateful fakes/fixtures and automated OpenAPI sync CI
+    status: DONE
+    owner: antigravity
+    depends_on: [YV-002]
+    scope:
+      - packages/youversion_sdk/lib/testing.dart
+      - packages/youversion_sdk/lib/src/testing/fake_service_controller.dart
+      - packages/youversion_sdk/lib/src/testing/youversion_fixtures.dart
+      - packages/youversion_sdk/lib/src/testing/fake_scripture_services.dart
+      - packages/youversion_sdk/lib/src/testing/fake_user_services.dart
+      - packages/youversion_sdk/lib/src/testing/fake_discovery_services.dart
+      - packages/youversion_sdk/lib/src/testing/fake_catalog_services.dart
+      - packages/youversion_sdk/lib/src/testing/fake_youversion_client.dart
+      - packages/youversion_sdk/test/testing_fakes_test.dart
+      - packages/youversion_mfe_bridge/test/youversion_mfe_bridge_test.dart
+      - tool/check_api_sync.dart
+      - tool/src/openapi_scraper.dart
+      - tool/src/api_diff.dart
+      - .context/contracts/youversion_openapi.lock.json
+      - .github/workflows/ci.yml
+      - .github/workflows/api-sync.yml
+    acceptance_criteria:
+      - package:youversion_sdk/testing.dart provides FakeYouVersionController, YouVersionFixtures, stateful fakes for all 15 L1 services, and FakeYouVersionClient.seeded() without polluting youversion_sdk.dart
+      - Committed .context/contracts/youversion_openapi.lock.json captures all 53 endpoints and 61 schemas from developers.youversion.com
+      - ci.yml verifies offline OpenAPI lock parity on every PR/trunk build and api-sync.yml runs weekly and manual upstream drift plus secret-gated live smoke checks
+    verification:
+      - working_directory: "."
+        command: "dart format --output=none --set-exit-if-changed packages contracts tool && dart analyze --fatal-infos && dart run tool/lint_invariants.dart && dart run tool/check_api_sync.dart --offline && dart run tool/check_api_sync.dart && dart run melos run test"
+        result: "pass"
+    blockers: []

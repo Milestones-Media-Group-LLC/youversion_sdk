@@ -132,6 +132,35 @@ Future<void> main() async {
 | 14 | Licenses | `package:youversion_sdk/licenses.dart` | `GET /v1/licenses` |
 | 15 | Organizations | `package:youversion_sdk/organizations.dart` | `GET /v1/organizations`, `/{organization_id}`, `/bibles`, `/playlists`, `/playlists/{playlist_id}` |
 
+### Testing Fakes & Fixtures (`package:youversion_sdk/testing.dart`)
+
+Import the dedicated testing entrypoint for offline unit, MFE, and widget tests without hitting live YouVersion endpoints:
+
+```dart
+import 'package:youversion_sdk/testing.dart';
+
+void main() async {
+  final fake = FakeYouVersionClient.seeded();
+
+  // Exercise stateful in-memory services (CRUD for highlights/notes, catalog reads)
+  final votd = await fake.client.verseOfTheDay.getVerseOfTheDay(1);
+
+  // Inject structured Apigee/API faults and inspect recorded calls
+  fake.controller.failNext(YouVersionFixtures.rateLimitedException());
+  // Next SDK call throws YouVersionApiException(statusCode: 429, ...);
+  print(fake.controller.calls.single.operation); // 'getVerseOfTheDay'
+}
+```
+
+## Upstream API Sync & Live Verification
+
+Upstream OpenAPI schemas and routes are pinned in [`.context/contracts/youversion_openapi.lock.json`](.context/contracts/youversion_openapi.lock.json) (`53` endpoints, `61` component schemas) and checked in CI:
+
+- **Offline parity check (PR / trunk CI):** `dart run tool/check_api_sync.dart --offline` verifies SDK descriptor routes match the committed lockfile without network access.
+- **Live schema sync check (scheduled weekly + manual dispatch via [`.github/workflows/api-sync.yml`](.github/workflows/api-sync.yml)):** `dart run tool/check_api_sync.dart` scrapes `https://developers.youversion.com/api/*` and `~schemas`, reporting any endpoint or schema drift and managing tracking issues automatically.
+- **Lockfile refresh:** Run `dart run tool/check_api_sync.dart --write-lock` after updating SDK descriptors/models for intentional upstream changes.
+- **Live read-only smoke tests:** Set `YOUVERSION_API_KEY` (or `YOUVERSION_APP_KEY`) when running `dart run melos run test` to execute read-only live checks alongside offline unit tests.
+
 ## Verification
 
 ```bash
@@ -139,6 +168,7 @@ dart pub get
 dart format --output=none --set-exit-if-changed packages contracts tool
 dart analyze --fatal-infos
 dart run tool/lint_invariants.dart
+dart run tool/check_api_sync.dart --offline
 dart run melos run test
 ```
 

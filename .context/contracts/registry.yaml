@@ -43,12 +43,14 @@ contracts:
       - packages/youversion_sdk/lib/organizations.dart
     consumers:
       - packages/youversion_sdk/lib/src/client/youversion_client.dart
+      - packages/youversion_sdk/lib/testing.dart
       - packages/youversion_mfe_bridge/lib/src/youversion_mfe_host.dart
     verification:
       - packages/youversion_sdk/test/bibles_and_audio_bibles_test.dart
       - packages/youversion_sdk/test/user_resources_test.dart
       - packages/youversion_sdk/test/media_search_metadata_test.dart
       - packages/youversion_sdk/test/client_composition_test.dart
+      - packages/youversion_sdk/test/testing_fakes_test.dart
       - packages/youversion_sdk/test/live_api_smoke_test.dart
 
   - id: l3_youversion_mfe_contract
@@ -71,3 +73,17 @@ contracts:
     verification:
       - contracts/youversion_contract/test/youversion_contract_test.dart
       - packages/youversion_mfe_bridge/test/youversion_mfe_bridge_test.dart
+
+  - id: upstream_youversion_openapi_lock
+    authority:
+      - .context/contracts/youversion_openapi.lock.json
+    implementation:
+      - packages/youversion_sdk/lib/src/services/services_registry.dart
+      - tool/check_api_sync.dart
+      - tool/src/openapi_scraper.dart
+      - tool/src/api_diff.dart
+    consumers:
+      - .github/workflows/ci.yml
+      - .github/workflows/api-sync.yml
+    verification:
+      - tool/check_api_sync.dart

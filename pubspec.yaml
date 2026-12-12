@@ -34,3 +34,9 @@ melos:
     test:
       run: dart run melos exec --dir-exists="test" -- "dart test"
       description: Run all unit tests across all workspace packages.
+    api:sync:offline:
+      run: dart run tool/check_api_sync.dart --offline
+      description: Verify committed OpenAPI lockfile matches SDK descriptor routes offline.
+    api:sync:check:
+      run: dart run tool/check_api_sync.dart
+      description: Verify live YouVersion developer docs match committed OpenAPI lockfile and SDK routes.
