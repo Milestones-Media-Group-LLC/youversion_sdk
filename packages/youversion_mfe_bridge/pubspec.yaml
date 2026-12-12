@@ -1,7 +1,14 @@
 name: youversion_mfe_bridge
-description: Headless L3 bridge wiring YouVersionClient and L1 nano-services onto YouVersionIntentBus with scoped DI.
+description: Unofficial headless L3 bridge wiring youversion_platform_sdk nano-services onto the youversion_contract intent bus with scoped DI.
 version: 0.1.0
-publish_to: none
+repository: https://github.com/Milestones-Media-Group-LLC/youversion_sdk
+issue_tracker: https://github.com/Milestones-Media-Group-LLC/youversion_sdk/issues
+topics:
+  - youversion
+  - bible
+  - microfrontend
+  - dependency-injection
+  - sdk
 resolution: workspace
 
 environment:
@@ -9,9 +16,9 @@ environment:
 
 dependencies:
   meta: ^1.16.0
-  youversion_contract: any
-  youversion_sdk: any
+  youversion_contract: ^0.1.0
+  youversion_platform_sdk: ^0.1.0
 
 dev_dependencies:
   http: ^1.3.0
-  test: any
+  test: ^1.25.0

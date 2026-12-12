@@ -1,4 +1,9 @@
-# youversion_sdk
+# youversion_platform_sdk
+
+> [!IMPORTANT]
+> **Unofficial SDK Notice:** This repository (`Milestones-Media-Group-LLC/youversion_sdk`) and its Dart packages (`youversion_platform_sdk`, `youversion_contract`, `youversion_mfe_bridge`) are independent, unofficial software maintained by Milestones Media Group LLC. They are **not** affiliated with, endorsed by, sponsored by, or officially supported by YouVersion or Life.Church. "YouVersion" is a trademark of Life.Church.
+>
+> You must obtain your own YouVersion Platform API credentials and comply with the YouVersion Platform Terms of Use and all Bible publisher license terms.
 
 Pure-Dart **MFE / Nano-Service SDK** for the **YouVersion Platform REST API**, structured using Milestones Media Group's four-layer architecture (`L0`–`L3`) so it runs identically in Flutter (mobile, desktop, Web WASM), Jaspr SSR, and backend Dart services.
 
@@ -7,11 +12,11 @@ Pure-Dart **MFE / Nano-Service SDK** for the **YouVersion Platform REST API**, s
 ```text
 ┌────────────────────────────────────────────────────────────────────────────┐
 │ L3 — MFE Contract & Headless Bridge                                        │
-│  • contracts/youversion_contract   (sealed intents, results, events, bus)  │
-│  • packages/youversion_mfe_bridge  (YouVersionServiceScope + MFE Host)     │
+│  • contracts/youversion_contract       (sealed intents, results, bus)      │
+│  • packages/youversion_mfe_bridge      (YouVersionServiceScope + MFE Host) │
 ├────────────────────────────────────────────────────────────────────────────┤
 │ L2 — Composition Host                                                      │
-│  • packages/youversion_sdk         (YouVersionClient composition host)     │
+│  • packages/youversion_platform_sdk    (YouVersionClient composition host) │
 ├────────────────────────────────────────────────────────────────────────────┤
 │ L1 — 15 Isolated Domain Nano-Services (zero sibling imports)               │
 │  • data_exchange · apps · permissions · bibles · audio_bibles              │
@@ -19,21 +24,22 @@ Pure-Dart **MFE / Nano-Service SDK** for the **YouVersion Platform REST API**, s
 │  • videos · fonts · languages · licenses · organizations                   │
 ├────────────────────────────────────────────────────────────────────────────┤
 │ L0 — Core Transport, Pagination, Boundary & Shared Models                  │
-│  • package:youversion_sdk/core.dart                                        │
+│  • package:youversion_platform_sdk/core.dart                               │
 └────────────────────────────────────────────────────────────────────────────┘
 ```
 
-- **Pure Dart:** Depends only on `http` and `meta` (`youversion_sdk`). Zero `package:flutter` or `dart:ui`.
-- **Standalone L1 Nano-Services:** Import a single domain (`package:youversion_sdk/bibles.dart`) or the full host (`package:youversion_sdk/youversion_sdk.dart`).
+- **Pure Dart:** Depends only on `http` and `meta` (`youversion_platform_sdk`). Zero `package:flutter` or `dart:ui`.
+- **Standalone L1 Nano-Services:** Import a single domain (`package:youversion_platform_sdk/bibles.dart`) or the full host (`package:youversion_platform_sdk/youversion_platform_sdk.dart`).
 - **Injectable HTTP & Sandbox Switching:** Swap `http.Client` (e.g. `MockClient`) or toggle between `YouVersionClient.production(...)` (`https://api.youversion.com`) and `YouVersionClient.sandbox(...)` (`https://api-dev.youversion.com`).
 - **MFE Contract Bus Ready:** Use `youversion_contract` + `youversion_mfe_bridge` to expose YouVersion capabilities across isolated MFEs without leaking `package:http` into UI packages.
+- **Credential Hygiene:** `YouVersionClientConfig.toString()` exposes only boolean presence flags, and `YouVersionApiException` / `HttpYouVersionTransport` automatically redact sensitive query parameters (`app_key`, `token`, etc.).
 
 ## Quick Start
 
 ### 1. Full Composition Host (`YouVersionClient`)
 
 ```dart
-import 'package:youversion_sdk/youversion_sdk.dart';
+import 'package:youversion_platform_sdk/youversion_platform_sdk.dart';
 
 Future<void> main() async {
   final client = YouVersionClient.sandbox(
@@ -67,8 +73,8 @@ Future<void> main() async {
 ### 2. Standalone L1 Nano-Service
 
 ```dart
-import 'package:youversion_sdk/core.dart';
-import 'package:youversion_sdk/verse_of_the_day.dart';
+import 'package:youversion_platform_sdk/core.dart';
+import 'package:youversion_platform_sdk/verse_of_the_day.dart';
 
 Future<void> main() async {
   final transport = HttpYouVersionTransport(
@@ -90,7 +96,7 @@ Future<void> main() async {
 ```dart
 import 'package:youversion_contract/youversion_contract.dart';
 import 'package:youversion_mfe_bridge/youversion_mfe_bridge.dart';
-import 'package:youversion_sdk/youversion_sdk.dart';
+import 'package:youversion_platform_sdk/youversion_platform_sdk.dart';
 
 Future<void> main() async {
   final host = YouVersionMfeHost.start(
@@ -116,28 +122,28 @@ Future<void> main() async {
 
 | # | Resource Group | Library Entrypoint | Endpoints Covered |
 | --- | --- | --- | --- |
-| 1 | Data Exchange | `package:youversion_sdk/data_exchange.dart` | `GET /data-exchange`, `POST /data-exchange`, `POST /data-exchange/token` |
-| 2 | Apps | `package:youversion_sdk/apps.dart` | `GET /v1/apps/{app_id}` |
-| 3 | Permissions | `package:youversion_sdk/permissions.dart` | `GET /v1/apps/{app_id}/permissions` |
-| 4 | Bibles | `package:youversion_sdk/bibles.dart` | `GET /v1/bibles`, `/{bible_id}`, `/index`, `/passages/{passage_id}`, `/books`, `/books/{book_id}`, `/chapters`, `/chapters/{chapter_id}`, `/verses`, `/verses/{verse_id}` |
-| 5 | Audio Bibles | `package:youversion_sdk/audio_bibles.dart` | `GET /v1/audio-bibles`, `/{audio_bible_id}`, `/index`, `/books`, `/books/{book_id}`, `/chapters`, `/chapters/{chapter_id}` |
-| 6 | Highlights | `package:youversion_sdk/highlights.dart` | `GET /v1/highlights`, `POST /v1/highlights`, `DELETE /v1/highlights/{passage_id}` |
-| 7 | Notes | `package:youversion_sdk/notes.dart` | `GET /v1/notes`, `POST /v1/notes`, `GET /v1/notes/{note_id}`, `PATCH /v1/notes/{note_id}`, `DELETE /v1/notes/{note_id}` |
-| 8 | Search | `package:youversion_sdk/search.dart` | `GET /v1/search-queries`, `search-verses`, `search-topics`, `search-images`, `search-videos`, `search-unified` |
-| 9 | Verse of the Day | `package:youversion_sdk/verse_of_the_day.dart` | `GET /v1/verse-of-the-days`, `GET /v1/verse-of-the-days/{day}` |
-| 10 | Images | `package:youversion_sdk/images.dart` | `GET /v1/images`, `GET /v1/images/{image_id}` |
-| 11 | Videos | `package:youversion_sdk/videos.dart` | `GET /v1/videos`, `GET /v1/videos/{video_id}` |
-| 12 | Fonts | `package:youversion_sdk/fonts.dart` | `GET /v1/fonts`, `GET /v1/fonts/{font_id}`, `GET /v1/fonts/{font_id}/stylesheet` |
-| 13 | Languages | `package:youversion_sdk/languages.dart` | `GET /v1/languages`, `GET /v1/languages/{language_id}` |
-| 14 | Licenses | `package:youversion_sdk/licenses.dart` | `GET /v1/licenses` |
-| 15 | Organizations | `package:youversion_sdk/organizations.dart` | `GET /v1/organizations`, `/{organization_id}`, `/bibles`, `/playlists`, `/playlists/{playlist_id}` |
+| 1 | Data Exchange | `package:youversion_platform_sdk/data_exchange.dart` | `GET /data-exchange`, `POST /data-exchange`, `POST /data-exchange/token` |
+| 2 | Apps | `package:youversion_platform_sdk/apps.dart` | `GET /v1/apps/{app_id}` |
+| 3 | Permissions | `package:youversion_platform_sdk/permissions.dart` | `GET /v1/apps/{app_id}/permissions` |
+| 4 | Bibles | `package:youversion_platform_sdk/bibles.dart` | `GET /v1/bibles`, `/{bible_id}`, `/index`, `/passages/{passage_id}`, `/books`, `/books/{book_id}`, `/chapters`, `/chapters/{chapter_id}`, `/verses`, `/verses/{verse_id}` |
+| 5 | Audio Bibles | `package:youversion_platform_sdk/audio_bibles.dart` | `GET /v1/audio-bibles`, `/{audio_bible_id}`, `/index`, `/books`, `/books/{book_id}`, `/chapters`, `/chapters/{chapter_id}` |
+| 6 | Highlights | `package:youversion_platform_sdk/highlights.dart` | `GET /v1/highlights`, `POST /v1/highlights`, `DELETE /v1/highlights/{passage_id}` |
+| 7 | Notes | `package:youversion_platform_sdk/notes.dart` | `GET /v1/notes`, `POST /v1/notes`, `GET /v1/notes/{note_id}`, `PATCH /v1/notes/{note_id}`, `DELETE /v1/notes/{note_id}` |
+| 8 | Search | `package:youversion_platform_sdk/search.dart` | `GET /v1/search-queries`, `search-verses`, `search-topics`, `search-images`, `search-videos`, `search-unified` |
+| 9 | Verse of the Day | `package:youversion_platform_sdk/verse_of_the_day.dart` | `GET /v1/verse-of-the-days`, `GET /v1/verse-of-the-days/{day}` |
+| 10 | Images | `package:youversion_platform_sdk/images.dart` | `GET /v1/images`, `GET /v1/images/{image_id}` |
+| 11 | Videos | `package:youversion_platform_sdk/videos.dart` | `GET /v1/videos`, `GET /v1/videos/{video_id}` |
+| 12 | Fonts | `package:youversion_platform_sdk/fonts.dart` | `GET /v1/fonts`, `GET /v1/fonts/{font_id}`, `GET /v1/fonts/{font_id}/stylesheet` |
+| 13 | Languages | `package:youversion_platform_sdk/languages.dart` | `GET /v1/languages`, `GET /v1/languages/{language_id}` |
+| 14 | Licenses | `package:youversion_platform_sdk/licenses.dart` | `GET /v1/licenses` |
+| 15 | Organizations | `package:youversion_platform_sdk/organizations.dart` | `GET /v1/organizations`, `/{organization_id}`, `/bibles`, `/playlists`, `/playlists/{playlist_id}` |
 
-### Testing Fakes & Fixtures (`package:youversion_sdk/testing.dart`)
+### Testing Fakes & Fixtures (`package:youversion_platform_sdk/testing.dart`)
 
 Import the dedicated testing entrypoint for offline unit, MFE, and widget tests without hitting live YouVersion endpoints:
 
 ```dart
-import 'package:youversion_sdk/testing.dart';
+import 'package:youversion_platform_sdk/testing.dart';
 
 void main() async {
   final fake = FakeYouVersionClient.seeded();
@@ -172,4 +178,8 @@ dart run tool/check_api_sync.dart --offline
 dart run melos run test
 ```
 
-See [`.context/index.md`](.context/index.md) for the full knowledge graph, invariants, and contract registry.
+## Security & License
+
+- See [`SECURITY.md`](SECURITY.md) for private vulnerability reporting and credential hygiene guarantees.
+- Licensed under the [`MIT License`](LICENSE).
+- See [`.context/index.md`](.context/index.md) for the full knowledge graph, invariants, and contract registry.

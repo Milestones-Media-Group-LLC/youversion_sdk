@@ -1,6 +1,6 @@
 # Architecture & Nano-Service Topology (`L0`–`L3`)
 
-`youversion_sdk` implements the YouVersion Platform REST API using Milestones Media Group's four-layer **MFE / Nano-Service Architecture**:
+`youversion_platform_sdk` implements the YouVersion Platform REST API (unofficially) using Milestones Media Group's four-layer **MFE / Nano-Service Architecture**:
 
 ```text
 ┌────────────────────────────────────────────────────────────────────────────┐
@@ -11,7 +11,7 @@
 │    YouVersionMfeHost wiring all 15 L1 nano-services onto the intent bus    │
 ├────────────────────────────────────────────────────────────────────────────┤
 │ L2 — Composition Host                                                      │
-│  • packages/youversion_sdk/lib/src/client/youversion_client.dart:          │
+│  • packages/youversion_platform_sdk/lib/src/client/youversion_client.dart: │
 │    YouVersionClient composing shared transport, registry & fault boundary  │
 ├────────────────────────────────────────────────────────────────────────────┤
 │ L1 — 15 Isolated Domain Nano-Services (depend ONLY on L0 Core; INV-03)     │
@@ -21,7 +21,7 @@
 │  • languages       • licenses      • organizations                         │
 ├────────────────────────────────────────────────────────────────────────────┤
 │ L0 — Pure Transport, Pagination, Fault Containment & Shared Models         │
-│  • packages/youversion_sdk/lib/src/core/: YouVersionClientConfig,          │
+│  • packages/youversion_platform_sdk/lib/src/core/: YouVersionClientConfig, │
 │    HttpYouVersionTransport, YouVersionApiException, YouVersionPage,        │
 │    YouVersionPaginator, YouVersionServiceRegistry & Boundary, shared DTOs  │
 └────────────────────────────────────────────────────────────────────────────┘

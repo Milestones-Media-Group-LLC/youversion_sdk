@@ -213,7 +213,7 @@ Map<String, Object?>? _schemaNodeFromQuery(Object? item) {
 
 Set<String> _readSdkDescriptorEndpoints(Directory root) {
   final servicesDir = Directory(
-    '${root.path}/packages/youversion_sdk/lib/src/services',
+    '${root.path}/packages/youversion_platform_sdk/lib/src/services',
   );
   final found = SplayTreeSet<String>();
   if (!servicesDir.existsSync()) return found;

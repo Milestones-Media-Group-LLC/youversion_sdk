@@ -3,7 +3,7 @@ version: "3"
 
 tasks:
   default:
-    desc: List available youversion_sdk tasks
+    desc: List available youversion_platform_sdk tasks
     cmds:
       - task --list
     silent: true

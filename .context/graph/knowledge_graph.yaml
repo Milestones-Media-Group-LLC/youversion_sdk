@@ -1,105 +1,116 @@
 version: 1
-workspace: youversion_sdk
+workspace: youversion_platform_sdk
 nodes:
   - id: youversion_contract
     path: contracts/youversion_contract
     files:
       - contracts/youversion_contract/pubspec.yaml
+      - contracts/youversion_contract/LICENSE
+      - contracts/youversion_contract/README.md
+      - contracts/youversion_contract/CHANGELOG.md
       - contracts/youversion_contract/lib/youversion_contract.dart
       - contracts/youversion_contract/lib/src/scripture_intents.dart
       - contracts/youversion_contract/lib/src/user_intents.dart
       - contracts/youversion_contract/lib/src/discovery_intents.dart
       - contracts/youversion_contract/lib/src/contract_bus.dart
+      - contracts/youversion_contract/example/youversion_contract_example.dart
     related: [youversion_mfe_bridge, tooling_and_ci]
     tests:
       - contracts/youversion_contract/test/youversion_contract_test.dart
     contracts: [l3_youversion_mfe_contract]
 
-  - id: youversion_sdk
-    path: packages/youversion_sdk
+  - id: youversion_platform_sdk
+    path: packages/youversion_platform_sdk
     files:
-      - packages/youversion_sdk/pubspec.yaml
-      - packages/youversion_sdk/lib/youversion_sdk.dart
-      - packages/youversion_sdk/lib/core.dart
-      - packages/youversion_sdk/lib/src/core/youversion_config.dart
-      - packages/youversion_sdk/lib/src/core/youversion_exception.dart
-      - packages/youversion_sdk/lib/src/core/youversion_pagination.dart
-      - packages/youversion_sdk/lib/src/core/youversion_transport.dart
-      - packages/youversion_sdk/lib/src/core/http_youversion_transport.dart
-      - packages/youversion_sdk/lib/src/core/json_parsers.dart
-      - packages/youversion_sdk/lib/src/core/nano_service.dart
-      - packages/youversion_sdk/lib/src/core/scripture_models.dart
-      - packages/youversion_sdk/lib/src/core/video_models.dart
-      - packages/youversion_sdk/lib/src/services/services_registry.dart
-      - packages/youversion_sdk/lib/src/client/youversion_client.dart
-      - packages/youversion_sdk/lib/data_exchange.dart
-      - packages/youversion_sdk/lib/src/services/data_exchange/data_exchange_models.dart
-      - packages/youversion_sdk/lib/src/services/data_exchange/data_exchange_service.dart
-      - packages/youversion_sdk/lib/apps.dart
-      - packages/youversion_sdk/lib/src/services/apps/apps_models.dart
-      - packages/youversion_sdk/lib/src/services/apps/apps_service.dart
-      - packages/youversion_sdk/lib/permissions.dart
-      - packages/youversion_sdk/lib/src/services/permissions/permissions_models.dart
-      - packages/youversion_sdk/lib/src/services/permissions/permissions_service.dart
-      - packages/youversion_sdk/lib/bibles.dart
-      - packages/youversion_sdk/lib/src/services/bibles/bibles_models.dart
-      - packages/youversion_sdk/lib/src/services/bibles/bibles_service.dart
-      - packages/youversion_sdk/lib/audio_bibles.dart
-      - packages/youversion_sdk/lib/src/services/audio_bibles/audio_bibles_models.dart
-      - packages/youversion_sdk/lib/src/services/audio_bibles/audio_bibles_service.dart
-      - packages/youversion_sdk/lib/highlights.dart
-      - packages/youversion_sdk/lib/src/services/highlights/highlights_models.dart
-      - packages/youversion_sdk/lib/src/services/highlights/highlights_service.dart
-      - packages/youversion_sdk/lib/notes.dart
-      - packages/youversion_sdk/lib/src/services/notes/notes_models.dart
-      - packages/youversion_sdk/lib/src/services/notes/notes_service.dart
-      - packages/youversion_sdk/lib/search.dart
-      - packages/youversion_sdk/lib/src/services/search/search_models.dart
-      - packages/youversion_sdk/lib/src/services/search/search_service.dart
-      - packages/youversion_sdk/lib/verse_of_the_day.dart
-      - packages/youversion_sdk/lib/src/services/verse_of_the_day/verse_of_the_day_models.dart
-      - packages/youversion_sdk/lib/src/services/verse_of_the_day/verse_of_the_day_service.dart
-      - packages/youversion_sdk/lib/images.dart
-      - packages/youversion_sdk/lib/src/services/images/images_models.dart
-      - packages/youversion_sdk/lib/src/services/images/images_service.dart
-      - packages/youversion_sdk/lib/videos.dart
-      - packages/youversion_sdk/lib/src/services/videos/videos_models.dart
-      - packages/youversion_sdk/lib/src/services/videos/videos_service.dart
-      - packages/youversion_sdk/lib/fonts.dart
-      - packages/youversion_sdk/lib/src/services/fonts/fonts_models.dart
-      - packages/youversion_sdk/lib/src/services/fonts/fonts_service.dart
-      - packages/youversion_sdk/lib/languages.dart
-      - packages/youversion_sdk/lib/src/services/languages/languages_models.dart
-      - packages/youversion_sdk/lib/src/services/languages/languages_service.dart
-      - packages/youversion_sdk/lib/licenses.dart
-      - packages/youversion_sdk/lib/src/services/licenses/licenses_models.dart
-      - packages/youversion_sdk/lib/src/services/licenses/licenses_service.dart
-      - packages/youversion_sdk/lib/organizations.dart
-      - packages/youversion_sdk/lib/src/services/organizations/organizations_models.dart
-      - packages/youversion_sdk/lib/src/services/organizations/organizations_service.dart
-      - packages/youversion_sdk/lib/testing.dart
-      - packages/youversion_sdk/lib/src/testing/fake_service_controller.dart
-      - packages/youversion_sdk/lib/src/testing/youversion_fixtures.dart
-      - packages/youversion_sdk/lib/src/testing/fake_scripture_services.dart
-      - packages/youversion_sdk/lib/src/testing/fake_user_services.dart
-      - packages/youversion_sdk/lib/src/testing/fake_discovery_services.dart
-      - packages/youversion_sdk/lib/src/testing/fake_catalog_services.dart
-      - packages/youversion_sdk/lib/src/testing/fake_youversion_client.dart
+      - packages/youversion_platform_sdk/pubspec.yaml
+      - packages/youversion_platform_sdk/LICENSE
+      - packages/youversion_platform_sdk/README.md
+      - packages/youversion_platform_sdk/CHANGELOG.md
+      - packages/youversion_platform_sdk/lib/youversion_platform_sdk.dart
+      - packages/youversion_platform_sdk/example/youversion_platform_sdk_example.dart
+      - packages/youversion_platform_sdk/lib/core.dart
+      - packages/youversion_platform_sdk/lib/src/core/youversion_config.dart
+      - packages/youversion_platform_sdk/lib/src/core/youversion_exception.dart
+      - packages/youversion_platform_sdk/lib/src/core/youversion_pagination.dart
+      - packages/youversion_platform_sdk/lib/src/core/youversion_transport.dart
+      - packages/youversion_platform_sdk/lib/src/core/http_youversion_transport.dart
+      - packages/youversion_platform_sdk/lib/src/core/json_parsers.dart
+      - packages/youversion_platform_sdk/lib/src/core/nano_service.dart
+      - packages/youversion_platform_sdk/lib/src/core/scripture_models.dart
+      - packages/youversion_platform_sdk/lib/src/core/video_models.dart
+      - packages/youversion_platform_sdk/lib/src/services/services_registry.dart
+      - packages/youversion_platform_sdk/lib/src/client/youversion_client.dart
+      - packages/youversion_platform_sdk/lib/data_exchange.dart
+      - packages/youversion_platform_sdk/lib/src/services/data_exchange/data_exchange_models.dart
+      - packages/youversion_platform_sdk/lib/src/services/data_exchange/data_exchange_service.dart
+      - packages/youversion_platform_sdk/lib/apps.dart
+      - packages/youversion_platform_sdk/lib/src/services/apps/apps_models.dart
+      - packages/youversion_platform_sdk/lib/src/services/apps/apps_service.dart
+      - packages/youversion_platform_sdk/lib/permissions.dart
+      - packages/youversion_platform_sdk/lib/src/services/permissions/permissions_models.dart
+      - packages/youversion_platform_sdk/lib/src/services/permissions/permissions_service.dart
+      - packages/youversion_platform_sdk/lib/bibles.dart
+      - packages/youversion_platform_sdk/lib/src/services/bibles/bibles_models.dart
+      - packages/youversion_platform_sdk/lib/src/services/bibles/bibles_service.dart
+      - packages/youversion_platform_sdk/lib/audio_bibles.dart
+      - packages/youversion_platform_sdk/lib/src/services/audio_bibles/audio_bibles_models.dart
+      - packages/youversion_platform_sdk/lib/src/services/audio_bibles/audio_bibles_service.dart
+      - packages/youversion_platform_sdk/lib/highlights.dart
+      - packages/youversion_platform_sdk/lib/src/services/highlights/highlights_models.dart
+      - packages/youversion_platform_sdk/lib/src/services/highlights/highlights_service.dart
+      - packages/youversion_platform_sdk/lib/notes.dart
+      - packages/youversion_platform_sdk/lib/src/services/notes/notes_models.dart
+      - packages/youversion_platform_sdk/lib/src/services/notes/notes_service.dart
+      - packages/youversion_platform_sdk/lib/search.dart
+      - packages/youversion_platform_sdk/lib/src/services/search/search_models.dart
+      - packages/youversion_platform_sdk/lib/src/services/search/search_service.dart
+      - packages/youversion_platform_sdk/lib/verse_of_the_day.dart
+      - packages/youversion_platform_sdk/lib/src/services/verse_of_the_day/verse_of_the_day_models.dart
+      - packages/youversion_platform_sdk/lib/src/services/verse_of_the_day/verse_of_the_day_service.dart
+      - packages/youversion_platform_sdk/lib/images.dart
+      - packages/youversion_platform_sdk/lib/src/services/images/images_models.dart
+      - packages/youversion_platform_sdk/lib/src/services/images/images_service.dart
+      - packages/youversion_platform_sdk/lib/videos.dart
+      - packages/youversion_platform_sdk/lib/src/services/videos/videos_models.dart
+      - packages/youversion_platform_sdk/lib/src/services/videos/videos_service.dart
+      - packages/youversion_platform_sdk/lib/fonts.dart
+      - packages/youversion_platform_sdk/lib/src/services/fonts/fonts_models.dart
+      - packages/youversion_platform_sdk/lib/src/services/fonts/fonts_service.dart
+      - packages/youversion_platform_sdk/lib/languages.dart
+      - packages/youversion_platform_sdk/lib/src/services/languages/languages_models.dart
+      - packages/youversion_platform_sdk/lib/src/services/languages/languages_service.dart
+      - packages/youversion_platform_sdk/lib/licenses.dart
+      - packages/youversion_platform_sdk/lib/src/services/licenses/licenses_models.dart
+      - packages/youversion_platform_sdk/lib/src/services/licenses/licenses_service.dart
+      - packages/youversion_platform_sdk/lib/organizations.dart
+      - packages/youversion_platform_sdk/lib/src/services/organizations/organizations_models.dart
+      - packages/youversion_platform_sdk/lib/src/services/organizations/organizations_service.dart
+      - packages/youversion_platform_sdk/lib/testing.dart
+      - packages/youversion_platform_sdk/lib/src/testing/fake_service_controller.dart
+      - packages/youversion_platform_sdk/lib/src/testing/youversion_fixtures.dart
+      - packages/youversion_platform_sdk/lib/src/testing/fake_scripture_services.dart
+      - packages/youversion_platform_sdk/lib/src/testing/fake_user_services.dart
+      - packages/youversion_platform_sdk/lib/src/testing/fake_discovery_services.dart
+      - packages/youversion_platform_sdk/lib/src/testing/fake_catalog_services.dart
+      - packages/youversion_platform_sdk/lib/src/testing/fake_youversion_client.dart
     related: [youversion_mfe_bridge, tooling_and_ci]
     tests:
-      - packages/youversion_sdk/test/core_test.dart
-      - packages/youversion_sdk/test/bibles_and_audio_bibles_test.dart
-      - packages/youversion_sdk/test/user_resources_test.dart
-      - packages/youversion_sdk/test/media_search_metadata_test.dart
-      - packages/youversion_sdk/test/client_composition_test.dart
-      - packages/youversion_sdk/test/testing_fakes_test.dart
-      - packages/youversion_sdk/test/live_api_smoke_test.dart
+      - packages/youversion_platform_sdk/test/core_test.dart
+      - packages/youversion_platform_sdk/test/bibles_and_audio_bibles_test.dart
+      - packages/youversion_platform_sdk/test/user_resources_test.dart
+      - packages/youversion_platform_sdk/test/media_search_metadata_test.dart
+      - packages/youversion_platform_sdk/test/client_composition_test.dart
+      - packages/youversion_platform_sdk/test/testing_fakes_test.dart
+      - packages/youversion_platform_sdk/test/live_api_smoke_test.dart
     contracts: [l0_nano_service_core, l1_youversion_domain_services]
 
   - id: youversion_mfe_bridge
     path: packages/youversion_mfe_bridge
     files:
       - packages/youversion_mfe_bridge/pubspec.yaml
+      - packages/youversion_mfe_bridge/LICENSE
+      - packages/youversion_mfe_bridge/README.md
+      - packages/youversion_mfe_bridge/CHANGELOG.md
       - packages/youversion_mfe_bridge/lib/youversion_mfe_bridge.dart
       - packages/youversion_mfe_bridge/lib/src/service_scope.dart
       - packages/youversion_mfe_bridge/lib/src/youversion_mfe_host.dart
@@ -107,7 +118,8 @@ nodes:
       - packages/youversion_mfe_bridge/lib/src/handlers/scripture_handlers.dart
       - packages/youversion_mfe_bridge/lib/src/handlers/user_handlers.dart
       - packages/youversion_mfe_bridge/lib/src/handlers/discovery_handlers.dart
-    related: [youversion_contract, youversion_sdk, tooling_and_ci]
+      - packages/youversion_mfe_bridge/example/youversion_mfe_bridge_example.dart
+    related: [youversion_contract, youversion_platform_sdk, tooling_and_ci]
     tests:
       - packages/youversion_mfe_bridge/test/youversion_mfe_bridge_test.dart
     contracts: [l0_nano_service_core, l1_youversion_domain_services, l3_youversion_mfe_contract]
@@ -119,6 +131,8 @@ nodes:
       - analysis_options.yaml
       - Taskfile.yml
       - VERSION
+      - LICENSE
+      - SECURITY.md
       - CHANGELOG.md
       - .gitignore
       - AGENTS.md
@@ -131,8 +145,9 @@ nodes:
       - tool/src/openapi_scraper.dart
       - tool/src/api_diff.dart
       - .context/contracts/youversion_openapi.lock.json
+      - .github/dependabot.yml
       - .github/workflows/ci.yml
       - .github/workflows/api-sync.yml
-    related: [youversion_contract, youversion_sdk, youversion_mfe_bridge]
+    related: [youversion_contract, youversion_platform_sdk, youversion_mfe_bridge]
     tests: []
     contracts: [upstream_youversion_openapi_lock]

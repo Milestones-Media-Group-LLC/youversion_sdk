@@ -1,7 +1,14 @@
 name: youversion_contract
-description: Pure-Dart L3 sealed contract intents, results, events, and fault-containing bus for YouVersion MFEs.
+description: Unofficial pure-Dart L3 sealed contract intents, results, events, and fault-containing bus for YouVersion Platform microfrontends.
 version: 0.1.0
-publish_to: none
+repository: https://github.com/Milestones-Media-Group-LLC/youversion_sdk
+issue_tracker: https://github.com/Milestones-Media-Group-LLC/youversion_sdk/issues
+topics:
+  - youversion
+  - bible
+  - microfrontend
+  - contracts
+  - dart
 resolution: workspace
 
 environment:
@@ -11,4 +18,4 @@ dependencies:
   meta: ^1.16.0
 
 dev_dependencies:
-  test: any
+  test: ^1.25.0

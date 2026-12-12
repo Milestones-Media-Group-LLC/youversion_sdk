@@ -1,5 +1,5 @@
 import 'package:youversion_contract/youversion_contract.dart';
-import 'package:youversion_sdk/youversion_sdk.dart';
+import 'package:youversion_platform_sdk/youversion_platform_sdk.dart';
 
 /// Shared dispatch helpers passed to domain-scoped MFE intent registrars.
 final class MfeHandlerContext {

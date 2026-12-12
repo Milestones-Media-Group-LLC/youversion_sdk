@@ -25,10 +25,10 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Setup Dart SDK
-        uses: dart-lang/setup-dart@v1
+        uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1
         with:
           sdk: stable
 
@@ -49,6 +49,11 @@ jobs:
 
       - name: Run workspace unit tests
         run: dart run melos run test
+
+      - name: Validate pub.dev dry-run
+        run: |
+          (cd contracts/youversion_contract && dart pub publish --dry-run)
+          (cd packages/youversion_platform_sdk && dart pub publish --dry-run)
 
       - name: Verify VERSION parity
         run: |
