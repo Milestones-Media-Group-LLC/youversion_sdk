@@ -1,7 +1,7 @@
 import 'package:meta/meta.dart';
 
 import '../../core/json_parsers.dart';
-import '../../core/shared_models.dart';
+import '../../core/video_models.dart';
 
 /// Query classification hint accepted by verse and unified search endpoints.
 enum SearchUserIntent {

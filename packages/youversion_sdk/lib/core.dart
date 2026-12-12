@@ -4,7 +4,8 @@ library;
 
 export 'src/core/json_parsers.dart';
 export 'src/core/nano_service.dart';
-export 'src/core/shared_models.dart';
+export 'src/core/scripture_models.dart';
+export 'src/core/video_models.dart';
 export 'src/core/youversion_config.dart';
 export 'src/core/youversion_exception.dart';
 export 'src/core/youversion_pagination.dart';

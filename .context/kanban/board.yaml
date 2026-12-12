@@ -34,3 +34,37 @@ tasks:
         command: "dart format --output=none --set-exit-if-changed packages contracts tool && dart analyze --fatal-infos && dart run tool/lint_invariants.dart && dart run melos run test"
         result: "pass"
     blockers: []
+
+  - id: YV-002
+    title: Apply Ponytail/Barberism structural trimming across core, contracts, client, MFE bridge, and enforce automated INV-08 gate
+    status: DONE
+    owner: antigravity
+    depends_on: [YV-001]
+    scope:
+      - packages/youversion_sdk/lib/src/core/scripture_models.dart
+      - packages/youversion_sdk/lib/src/core/video_models.dart
+      - packages/youversion_sdk/lib/src/core/youversion_transport.dart
+      - packages/youversion_sdk/lib/src/core/http_youversion_transport.dart
+      - packages/youversion_sdk/lib/src/services/services_registry.dart
+      - packages/youversion_sdk/lib/src/client/youversion_client.dart
+      - contracts/youversion_contract/lib/youversion_contract.dart
+      - contracts/youversion_contract/lib/src/scripture_intents.dart
+      - contracts/youversion_contract/lib/src/user_intents.dart
+      - contracts/youversion_contract/lib/src/discovery_intents.dart
+      - contracts/youversion_contract/lib/src/contract_bus.dart
+      - packages/youversion_mfe_bridge/lib/src/youversion_mfe_host.dart
+      - packages/youversion_mfe_bridge/lib/src/handlers/handler_support.dart
+      - packages/youversion_mfe_bridge/lib/src/handlers/scripture_handlers.dart
+      - packages/youversion_mfe_bridge/lib/src/handlers/user_handlers.dart
+      - packages/youversion_mfe_bridge/lib/src/handlers/discovery_handlers.dart
+      - tool/lint_invariants.dart
+      - tool/src/barberism_check.dart
+    acceptance_criteria:
+      - Non-test Dart files stay at <= 400 code lines, <= 15 imports, <= 60 lines per callable, and <= 4 control-nesting depth
+      - Invariant linter refactored into shallow per-invariant helpers with INV-08 automated enforcement
+      - Full verification suite (format, analyze, INV-01..INV-08, Melos tests, context & version gates) passes cleanly
+    verification:
+      - working_directory: "."
+        command: "dart format --output=none --set-exit-if-changed packages contracts tool && dart analyze --fatal-infos && dart run tool/lint_invariants.dart && dart run melos run test"
+        result: "pass"
+    blockers: []

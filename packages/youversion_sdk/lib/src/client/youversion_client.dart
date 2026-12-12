@@ -1,21 +1,7 @@
 import 'package:http/http.dart' as http;
 
-import '../../apps.dart';
-import '../../audio_bibles.dart';
-import '../../bibles.dart';
 import '../../core.dart';
-import '../../data_exchange.dart';
-import '../../fonts.dart';
-import '../../highlights.dart';
-import '../../images.dart';
-import '../../languages.dart';
-import '../../licenses.dart';
-import '../../notes.dart';
-import '../../organizations.dart';
-import '../../permissions.dart';
-import '../../search.dart';
-import '../../verse_of_the_day.dart';
-import '../../videos.dart';
+import '../services/services_registry.dart';
 
 /// L2 Composition Host unifying all 15 YouVersion L1 domain nano-services
 /// over a shared [YouVersionTransport], [YouVersionServiceRegistry], and

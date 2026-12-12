@@ -6,6 +6,10 @@ nodes:
     files:
       - contracts/youversion_contract/pubspec.yaml
       - contracts/youversion_contract/lib/youversion_contract.dart
+      - contracts/youversion_contract/lib/src/scripture_intents.dart
+      - contracts/youversion_contract/lib/src/user_intents.dart
+      - contracts/youversion_contract/lib/src/discovery_intents.dart
+      - contracts/youversion_contract/lib/src/contract_bus.dart
     related: [youversion_mfe_bridge, tooling_and_ci]
     tests:
       - contracts/youversion_contract/test/youversion_contract_test.dart
@@ -21,9 +25,12 @@ nodes:
       - packages/youversion_sdk/lib/src/core/youversion_exception.dart
       - packages/youversion_sdk/lib/src/core/youversion_pagination.dart
       - packages/youversion_sdk/lib/src/core/youversion_transport.dart
+      - packages/youversion_sdk/lib/src/core/http_youversion_transport.dart
       - packages/youversion_sdk/lib/src/core/json_parsers.dart
       - packages/youversion_sdk/lib/src/core/nano_service.dart
-      - packages/youversion_sdk/lib/src/core/shared_models.dart
+      - packages/youversion_sdk/lib/src/core/scripture_models.dart
+      - packages/youversion_sdk/lib/src/core/video_models.dart
+      - packages/youversion_sdk/lib/src/services/services_registry.dart
       - packages/youversion_sdk/lib/src/client/youversion_client.dart
       - packages/youversion_sdk/lib/data_exchange.dart
       - packages/youversion_sdk/lib/src/services/data_exchange/data_exchange_models.dart
@@ -86,6 +93,10 @@ nodes:
       - packages/youversion_mfe_bridge/lib/youversion_mfe_bridge.dart
       - packages/youversion_mfe_bridge/lib/src/service_scope.dart
       - packages/youversion_mfe_bridge/lib/src/youversion_mfe_host.dart
+      - packages/youversion_mfe_bridge/lib/src/handlers/handler_support.dart
+      - packages/youversion_mfe_bridge/lib/src/handlers/scripture_handlers.dart
+      - packages/youversion_mfe_bridge/lib/src/handlers/user_handlers.dart
+      - packages/youversion_mfe_bridge/lib/src/handlers/discovery_handlers.dart
     related: [youversion_contract, youversion_sdk, tooling_and_ci]
     tests:
       - packages/youversion_mfe_bridge/test/youversion_mfe_bridge_test.dart
@@ -105,6 +116,7 @@ nodes:
       - CLAUDE.md
       - README.md
       - tool/lint_invariants.dart
+      - tool/src/barberism_check.dart
       - .github/workflows/ci.yml
     related: [youversion_contract, youversion_sdk, youversion_mfe_bridge]
     tests: []
