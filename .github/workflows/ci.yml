@@ -27,6 +27,37 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
+      - name: Enforce branch promotion policy
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_REF: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if [ "$BASE_REF" = "main" ]; then
+            if [ "$HEAD_REPO" != "$BASE_REPO" ]; then
+              echo "::error::External fork pull requests must target 'integration', not 'main'."
+              exit 1
+            fi
+            case "$HEAD_REF" in
+              integration|*/hotfix/*|*/promote/*) ;;
+              *)
+                echo "::error::Pull requests targeting 'main' must originate from 'integration', '*/hotfix/*', or '*/promote/*' (got '$HEAD_REF')."
+                exit 1
+                ;;
+            esac
+          elif [ "$BASE_REF" = "integration" ]; then
+            case "$HEAD_REF" in
+              main|master|integration)
+                echo "::error::Backmerging '$HEAD_REF' into 'integration' is prohibited; rebase instead."
+                exit 1
+                ;;
+            esac
+          fi
+          echo "PR promotion policy satisfied: '$HEAD_REPO:$HEAD_REF' -> '$BASE_REPO:$BASE_REF'."
+
       - name: Setup Dart SDK
         uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1
         with:
