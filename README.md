@@ -32,7 +32,8 @@ Pure-Dart **MFE / Nano-Service SDK** for the **YouVersion Platform REST API**, s
 - **Standalone L1 Nano-Services:** Import a single domain (`package:youversion_platform_sdk/bibles.dart`) or the full host (`package:youversion_platform_sdk/youversion_platform_sdk.dart`).
 - **Injectable HTTP & Sandbox Switching:** Swap `http.Client` (e.g. `MockClient`) or toggle between `YouVersionClient.production(...)` (`https://api.youversion.com`) and `YouVersionClient.sandbox(...)` (`https://api-dev.youversion.com`).
 - **MFE Contract Bus Ready:** Use `youversion_contract` + `youversion_mfe_bridge` to expose YouVersion capabilities across isolated MFEs without leaking `package:http` into UI packages.
-- **Credential Hygiene:** `YouVersionClientConfig.toString()` exposes only boolean presence flags, and `YouVersionApiException` / `HttpYouVersionTransport` automatically redact sensitive query parameters (`app_key`, `token`, etc.).
+- **Exhaustive Sealed Unions:** `YouVersionApiException` (10 typed exception leaves), `YouVersionOutcome<T>`, `YouVersionPageSize`, `DataExchangeApprovalResponse`, `DataExchangeCallbackResult`, and all L3 contract roots are Dart 3 `sealed` hierarchies with `final` leaves.
+- **Credential Hygiene:** `YouVersionClientConfig.toString()` exposes only boolean presence flags, and `YouVersionApiException` / `HttpYouVersionTransport` automatically redact sensitive query parameters (`app_key`, `x-yvp-app-key`, `token`, etc.).
 
 ## Quick Start
 

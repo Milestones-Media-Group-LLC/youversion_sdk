@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:meta/meta.dart';
 
+part 'youversion_exception_types.dart';
+
 /// Semantic classification of failures surfaced by the YouVersion SDK.
 enum YouVersionErrorKind {
   badRequest,
@@ -20,10 +22,11 @@ enum YouVersionErrorKind {
   unknown,
 }
 
-/// Structured exception thrown when a YouVersion API request or response fails.
+/// Exhaustive sealed root for all structured exceptions thrown by the
+/// YouVersion SDK (`package:youversion_platform_sdk`).
 @immutable
-final class YouVersionApiException implements Exception {
-  /// Creates a [YouVersionApiException].
+sealed class YouVersionApiException implements Exception {
+  /// Base constructor invoked by concrete sealed subclasses.
   const YouVersionApiException({
     this.statusCode,
     required this.code,
@@ -35,7 +38,8 @@ final class YouVersionApiException implements Exception {
     this.cause,
   });
 
-  /// Builds a [YouVersionApiException] from a non-2xx HTTP response.
+  /// Builds the appropriate sealed [YouVersionApiException] leaf from a non-2xx
+  /// HTTP [response].
   factory YouVersionApiException.fromResponse(
     http.Response response, {
     required String method,
@@ -44,19 +48,18 @@ final class YouVersionApiException implements Exception {
     final status = response.statusCode;
     final body = response.body;
     final parsed = _extractErrorPayload(body);
-    final kind = kindForStatusCode(status);
     final defaultMessage = response.reasonPhrase?.trim().isNotEmpty == true
         ? response.reasonPhrase!.trim()
         : 'HTTP $status error';
 
-    return YouVersionApiException(
-      statusCode: status,
+    return _buildForStatus(
+      status: status,
       code: parsed.code ?? 'http_$status',
       message: parsed.message ?? defaultMessage,
-      kind: kind,
       uri: sanitizeUri(uri),
       method: method,
       responseBody: body.isEmpty ? null : body,
+      retryAfter: _parseRetryAfter(response.headers),
     );
   }
 
@@ -72,7 +75,7 @@ final class YouVersionApiException implements Exception {
   /// High-level semantic category for programmatic recovery.
   final YouVersionErrorKind kind;
 
-  /// Request URI associated with the failure, when known.
+  /// Request URI associated with the failure, when known (credentials redacted).
   final Uri? uri;
 
   /// HTTP method (`GET`, `POST`, `PATCH`, `DELETE`), when known.
@@ -122,8 +125,110 @@ final class YouVersionApiException implements Exception {
     final endpointPart = method != null && uri != null
         ? ' [$method ${uri!.path}]'
         : '';
-    return 'YouVersionApiException($statusPart'
+    return '$runtimeType($statusPart'
         'code=$code, kind=${kind.name}: $message)$endpointPart';
+  }
+
+  static YouVersionApiException _buildForStatus({
+    required int status,
+    required String code,
+    required String message,
+    required Uri uri,
+    required String method,
+    required String? responseBody,
+    required Duration? retryAfter,
+  }) {
+    if (status >= 400 && status < 500) {
+      return _build4xxException(
+        status: status,
+        code: code,
+        message: message,
+        uri: uri,
+        method: method,
+        responseBody: responseBody,
+        retryAfter: retryAfter,
+      );
+    }
+    if (status >= 500 && status < 600) {
+      return YouVersionServerException(
+        statusCode: status,
+        code: code,
+        message: message,
+        uri: uri,
+        method: method,
+        responseBody: responseBody,
+      );
+    }
+    return YouVersionUnknownException(
+      statusCode: status,
+      code: code,
+      message: message,
+      uri: uri,
+      method: method,
+      responseBody: responseBody,
+    );
+  }
+
+  static YouVersionApiException _build4xxException({
+    required int status,
+    required String code,
+    required String message,
+    required Uri uri,
+    required String method,
+    required String? responseBody,
+    required Duration? retryAfter,
+  }) => switch (status) {
+    401 || 403 => YouVersionAuthException(
+      statusCode: status,
+      code: code,
+      message: message,
+      uri: uri,
+      method: method,
+      responseBody: responseBody,
+    ),
+    404 => YouVersionNotFoundException(
+      code: code,
+      message: message,
+      uri: uri,
+      method: method,
+      responseBody: responseBody,
+    ),
+    429 => YouVersionRateLimitException(
+      code: code,
+      message: message,
+      uri: uri,
+      method: method,
+      responseBody: responseBody,
+      retryAfter: retryAfter,
+    ),
+    400 || 422 => YouVersionValidationException(
+      statusCode: status,
+      code: code,
+      message: message,
+      uri: uri,
+      method: method,
+      responseBody: responseBody,
+    ),
+    _ => YouVersionClientException(
+      statusCode: status,
+      code: code,
+      message: message,
+      uri: uri,
+      method: method,
+      responseBody: responseBody,
+    ),
+  };
+
+  static Duration? _parseRetryAfter(Map<String, String> headers) {
+    for (final entry in headers.entries) {
+      if (entry.key.toLowerCase() == 'retry-after') {
+        final seconds = int.tryParse(entry.value.trim());
+        if (seconds != null && seconds >= 0) {
+          return Duration(seconds: seconds);
+        }
+      }
+    }
+    return null;
   }
 
   static ({String? code, String? message}) _extractErrorPayload(String body) {
@@ -163,6 +268,7 @@ final class YouVersionApiException implements Exception {
 
   static const Set<String> _sensitiveQueryKeys = <String>{
     'app_key',
+    'x-yvp-app-key',
     'api_key',
     'apikey',
     'token',
@@ -174,8 +280,8 @@ final class YouVersionApiException implements Exception {
   };
 
   static final RegExp _sensitiveQueryRegex = RegExp(
-    r'([?&](?:app_key|api_key|apikey|token|access_token|refresh_token|'
-    r'authorization|key|secret)=)[^&\s)'
+    r'([?&](?:app_key|x-yvp-app-key|api_key|apikey|token|access_token|'
+    r'refresh_token|authorization|key|secret)=)[^&\s)'
     "'"
     r'"]+',
     caseSensitive: false,

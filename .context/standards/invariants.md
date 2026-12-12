@@ -11,8 +11,8 @@ Automated static enforcement for `INV-01..INV-08` lives in [`tool/lint_invariant
 3. **`INV-03` — Strict `L1` Nano-Service Isolation:**
    - Every domain nano-service under `packages/youversion_platform_sdk/lib/src/services/<domain>/` depends strictly on `L0` core (`../../core/`), `package:http/`, and `package:meta/`. Sibling cross-domain imports and `L2` client imports are forbidden.
 
-4. **`INV-04` — Exhaustive Sealed Contracts:**
-   - Every class inside [`contracts/youversion_contract/lib/`](../../contracts/youversion_contract/lib/youversion_contract.dart) implementing or extending `YouVersionIntent`, `YouVersionResult`, `YouVersionEvent`, or `YouVersionResolution` must be declared `sealed` or `final` across all library parts so pattern matching stays compile-time exhaustive.
+4. **`INV-04` — Exhaustive Sealed Unions:**
+   - Every class inside [`contracts/youversion_contract/lib/`](../../contracts/youversion_contract/lib/youversion_contract.dart) implementing or extending `YouVersionIntent`, `YouVersionResult`, `YouVersionEvent`, or `YouVersionResolution`, and every class inside `packages/youversion_platform_sdk/lib/` extending `YouVersionApiException`, `YouVersionOutcome`, `YouVersionPageSize`, `DataExchangeApprovalResponse`, or `DataExchangeCallbackResult`, must be declared `sealed` or `final` across all library parts so pattern matching stays compile-time exhaustive.
 
 5. **`INV-05` — Contract Purity:**
    - `contracts/youversion_contract/` must remain dependency-free of `package:http/`, `package:youversion_platform_sdk/`, `package:youversion_mfe_bridge/`, `package:flutter/`, and `dart:ui`.

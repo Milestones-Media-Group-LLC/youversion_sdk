@@ -23,8 +23,7 @@ final class FakeDataExchangeNanoService implements DataExchangeNanoService {
              location: Uri.parse(
                'https://app.example.com/callback?data_exchange_status=granted&granted_permissions=highlights,notes',
              ),
-             callbackResult: DataExchangeCallbackResult(
-               status: DataExchangeCallbackStatus.granted,
+             callbackResult: DataExchangeCallbackGranted(
                grantedPermissions: const <String>['highlights', 'notes'],
              ),
            );

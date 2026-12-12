@@ -161,10 +161,12 @@ void main() {
           await client.dataExchange.getApprovalPage(token: 'dx'),
           isA<DataExchangeApprovalPage>(),
         );
+        final completedDx = await client.dataExchange.completeApproval(
+          token: 'dx',
+        );
+        expect(completedDx.callbackResult, isA<DataExchangeCallbackGranted>());
         expect(
-          (await client.dataExchange.completeApproval(
-            token: 'dx',
-          )).callbackResult.status,
+          completedDx.callbackResult.status,
           DataExchangeCallbackStatus.granted,
         );
         expect(
@@ -250,7 +252,7 @@ void main() {
       await expectLater(
         () => client.notes.getNote(created.id),
         throwsA(
-          isA<YouVersionApiException>().having(
+          isA<YouVersionNotFoundException>().having(
             (e) => e.isNotFound,
             'isNotFound',
             isTrue,
@@ -267,8 +269,9 @@ void main() {
       await expectLater(
         () => fake.client.verseOfTheDay.getVerseOfTheDay(1),
         throwsA(
-          isA<YouVersionApiException>()
+          isA<YouVersionAuthException>()
               .having((e) => e.isAuthError, 'isAuthError', isTrue)
+              .having((e) => e.isUnauthorized, 'isUnauthorized', isTrue)
               .having((e) => e.code, 'code', 'oauth.v2.InvalidApiKey'),
         ),
       );
@@ -278,17 +281,21 @@ void main() {
       fake.controller.failOperation(
         HttpFontsNanoService.serviceDescriptor.id,
         'listFonts',
-        YouVersionFixtures.rateLimitedException(),
+        YouVersionFixtures.rateLimitedException(
+          retryAfter: const Duration(seconds: 7),
+        ),
         once: true,
       );
       await expectLater(
         () => fake.client.fonts.listFonts(),
         throwsA(
-          isA<YouVersionApiException>().having(
-            (e) => e.isRetryable,
-            'isRetryable',
-            isTrue,
-          ),
+          isA<YouVersionRateLimitException>()
+              .having((e) => e.isRetryable, 'isRetryable', isTrue)
+              .having(
+                (e) => e.retryAfter,
+                'retryAfter',
+                const Duration(seconds: 7),
+              ),
         ),
       );
       expect(await fake.client.fonts.listFonts(), hasLength(1));
@@ -299,7 +306,7 @@ void main() {
       );
       await expectLater(
         () => fake.client.apps.getApp('test-app-id'),
-        throwsA(isA<YouVersionApiException>()),
+        throwsA(isA<YouVersionNotFoundException>()),
       );
 
       expect(

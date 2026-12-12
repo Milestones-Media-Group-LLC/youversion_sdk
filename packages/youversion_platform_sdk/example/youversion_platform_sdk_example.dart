@@ -25,8 +25,26 @@ Future<void> main() async {
       '${passage.reference ?? 'JHN.3.16'} -> ${passage.content ?? ''}',
     );
   } on YouVersionApiException catch (err) {
-    stderr.writeln('API error: $err');
+    stderr.writeln(_describeException(err));
   } finally {
     client.close();
   }
 }
+
+String _describeException(YouVersionApiException err) => switch (err) {
+  YouVersionAuthException(:final statusCode) =>
+    'Auth failure ($statusCode): check credentials (${err.code}).',
+  YouVersionRateLimitException(:final retryAfter) =>
+    'Rate limited (retry after: $retryAfter): ${err.message}',
+  YouVersionNotFoundException() => 'Not found: ${err.message}',
+  YouVersionValidationException(:final message) => 'Validation error: $message',
+  YouVersionClientException(:final statusCode, :final message) =>
+    'Client error ($statusCode): $message',
+  YouVersionServerException(:final statusCode, :final message) =>
+    'Upstream server error ($statusCode): $message',
+  YouVersionNetworkException(:final message) => 'Network failure: $message',
+  YouVersionTimeoutException(:final timeout) =>
+    'Timed out (${timeout?.inSeconds}s): ${err.message}',
+  YouVersionDecodingException(:final message) => 'Decoding error: $message',
+  YouVersionUnknownException(:final message) => 'Unexpected error: $message',
+};

@@ -13,7 +13,7 @@ in the [task board](.context/kanban/board.yaml).
 - **`INV-01` (Pure Dart Everywhere):** Zero `package:flutter/` or `dart:ui` imports in `contracts/`, `packages/`, or `tool/`.
 - **`INV-02` (L0 Core Purity):** `packages/youversion_platform_sdk/lib/src/core/` never imports `src/services/` or `src/client/`.
 - **`INV-03` (Strict L1 Nano-Service Isolation):** No file in `packages/youversion_platform_sdk/lib/src/services/<domain>/` imports a sibling domain or `src/client/`.
-- **`INV-04` (Exhaustive Sealed Contracts):** Every class implementing/extending `YouVersionIntent`, `YouVersionResult`, `YouVersionEvent`, or `YouVersionResolution` in `contracts/youversion_contract/lib/` is `sealed` or `final`.
+- **`INV-04` (Exhaustive Sealed Unions):** Every class extending/implementing sealed contract unions in `contracts/youversion_contract/lib/` or SDK unions (`YouVersionApiException`, `YouVersionOutcome`, `YouVersionPageSize`, `DataExchangeApprovalResponse`, `DataExchangeCallbackResult`) in `packages/youversion_platform_sdk/lib/` is `sealed` or `final`.
 - **`INV-05` (Contract Purity):** `contracts/youversion_contract/` never imports `package:http/`, `package:youversion_platform_sdk/`, `package:youversion_mfe_bridge/`, `package:flutter/`, or `dart:ui`.
 - **`INV-06` (Workspace & Version Parity):** Root [`VERSION`](VERSION) matches `version:` in root [`pubspec.yaml`](pubspec.yaml) and every package `pubspec.yaml`; no root `lib/` or `test/`.
 - **`INV-07` (Scratch Hygiene):** Keep temporary scripts and scratch outputs strictly in `.scratch/`, never in repo root or package trees.

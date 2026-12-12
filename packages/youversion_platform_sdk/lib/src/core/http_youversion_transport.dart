@@ -67,11 +67,10 @@ final class HttpYouVersionTransport implements YouVersionTransport {
       includeAuthHeaders: includeAuthHeaders,
     );
     if (decoded != null) return decoded;
-    throw YouVersionApiException(
+    throw YouVersionDecodingException(
       statusCode: 204,
       code: 'empty_response',
       message: 'Expected JSON body from GET $path, but response was empty.',
-      kind: YouVersionErrorKind.decoding,
       method: 'GET',
       uri: YouVersionApiException.sanitizeUri(
         buildUri(path, queryParameters: queryParameters),
@@ -314,21 +313,20 @@ final class HttpYouVersionTransport implements YouVersionTransport {
         streamed,
       ).timeout(config.requestTimeout);
     } on TimeoutException catch (err) {
-      throw YouVersionApiException(
+      throw YouVersionTimeoutException(
         code: 'timeout',
         message:
             'Request $method ${uri.path} timed out after '
             '${config.requestTimeout.inMilliseconds}ms.',
-        kind: YouVersionErrorKind.timeout,
+        timeout: config.requestTimeout,
         uri: YouVersionApiException.sanitizeUri(uri),
         method: method,
         cause: err,
       );
     } on http.ClientException catch (err) {
-      throw YouVersionApiException(
+      throw YouVersionNetworkException(
         code: 'network_error',
         message: YouVersionApiException.sanitizeMessage(err.message),
-        kind: YouVersionErrorKind.network,
         uri: YouVersionApiException.sanitizeUri(uri),
         method: method,
         cause: YouVersionApiException.sanitizeClientException(err, uri),
@@ -361,11 +359,10 @@ final class HttpYouVersionTransport implements YouVersionTransport {
         context: '$method ${uri.path}',
       );
     } on FormatException catch (err) {
-      throw YouVersionApiException(
+      throw YouVersionDecodingException(
         statusCode: response.statusCode,
         code: 'invalid_json',
         message: 'Failed to decode JSON response: ${err.message}',
-        kind: YouVersionErrorKind.decoding,
         uri: YouVersionApiException.sanitizeUri(uri),
         method: method,
         responseBody: response.body,

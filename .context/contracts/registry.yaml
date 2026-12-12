@@ -8,6 +8,7 @@ contracts:
       - packages/youversion_platform_sdk/lib/src/core/youversion_transport.dart
       - packages/youversion_platform_sdk/lib/src/core/http_youversion_transport.dart
       - packages/youversion_platform_sdk/lib/src/core/youversion_exception.dart
+      - packages/youversion_platform_sdk/lib/src/core/youversion_exception_types.dart
       - packages/youversion_platform_sdk/lib/src/core/youversion_pagination.dart
     implementation:
       - packages/youversion_platform_sdk/lib/core.dart

@@ -145,3 +145,33 @@ tasks:
         command: "dart analyze --fatal-infos && dart run tool/lint_invariants.dart && dart run melos run test && dart doc packages/youversion_platform_sdk"
         result: "pass"
     blockers: []
+
+  - id: YV-005
+    title: Convert YouVersionApiException and DataExchangeCallbackResult to Dart 3 sealed unions and extend INV-04 checks
+    status: DONE
+    owner: antigravity
+    depends_on: [YV-004]
+    scope:
+      - packages/youversion_platform_sdk/lib/src/core/youversion_exception.dart
+      - packages/youversion_platform_sdk/lib/src/core/youversion_exception_types.dart
+      - packages/youversion_platform_sdk/lib/src/core/http_youversion_transport.dart
+      - packages/youversion_platform_sdk/lib/src/core/nano_service.dart
+      - packages/youversion_platform_sdk/lib/src/services/data_exchange/data_exchange_models.dart
+      - packages/youversion_platform_sdk/lib/src/services/data_exchange/data_exchange_service.dart
+      - packages/youversion_platform_sdk/lib/src/testing/youversion_fixtures.dart
+      - packages/youversion_platform_sdk/lib/src/testing/fake_user_services.dart
+      - packages/youversion_platform_sdk/example/youversion_platform_sdk_example.dart
+      - tool/lint_invariants.dart
+      - packages/youversion_platform_sdk/test/core_test.dart
+      - packages/youversion_platform_sdk/test/user_resources_test.dart
+      - packages/youversion_platform_sdk/test/testing_fakes_test.dart
+      - packages/youversion_platform_sdk/test/live_api_smoke_test.dart
+    acceptance_criteria:
+      - YouVersionApiException has 10 exhaustive sealed/final leaves (Auth, NotFound, RateLimit with retryAfter, Validation, Client, Server, Network, Timeout with timeout, Decoding, Unknown)
+      - DataExchangeCallbackResult has 4 exhaustive sealed/final leaves (Granted, Cancelled, Error, Unknown)
+      - INV-04 enforces sealed/final hierarchy integrity across both contracts/youversion_contract/lib and packages/youversion_platform_sdk/lib
+    verification:
+      - working_directory: "."
+        command: "dart analyze --fatal-infos && dart run tool/lint_invariants.dart && env -u YOUVERSION_API_KEY -u YOUVERSION_APP_KEY dart run melos run test"
+        result: "pass"
+    blockers: []
