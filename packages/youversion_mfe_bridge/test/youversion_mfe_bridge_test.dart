@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -177,4 +178,73 @@ void main() {
       },
     );
   });
+
+  final liveApiKey =
+      (Platform.environment['YOUVERSION_API_KEY'] ??
+              Platform.environment['YOUVERSION_APP_KEY'] ??
+              '')
+          .trim();
+  group(
+    'YouVersionMfeHost live read-only smoke',
+    skip: liveApiKey.isEmpty
+        ? 'Set YOUVERSION_API_KEY to run live MFE bridge tests.'
+        : null,
+    () {
+      test('dispatches read-only contract intents against live API', () async {
+        final rawBase = (Platform.environment['YOUVERSION_BASE_URL'] ?? '')
+            .trim();
+        final baseUri = rawBase.isEmpty
+            ? YouVersionEnvironment.production.baseUri
+            : Uri.parse(rawBase);
+        final host = YouVersionMfeHost.start(
+          client: YouVersionClient(
+            config: YouVersionClientConfig(
+              baseUri: baseUri,
+              appKey: liveApiKey,
+            ),
+          ),
+          closeClientOnDispose: true,
+        );
+        addTearDown(host.dispose);
+
+        final votd = await host.bus
+            .dispatch<GetVerseOfTheDayIntent, YouVersionJsonResult>(
+              const GetVerseOfTheDayIntent(1),
+            );
+        expect(votd, isA<YouVersionCompleted<YouVersionJsonResult>>());
+        expect(
+          (votd as YouVersionCompleted<YouVersionJsonResult>)
+              .result
+              .data['day'],
+          1,
+        );
+
+        final passage = await host.bus
+            .dispatch<GetPassageIntent, YouVersionJsonResult>(
+              const GetPassageIntent(
+                bibleId: 12,
+                passageId: 'JHN.3.16',
+                format: 'text',
+              ),
+            );
+        expect(passage, isA<YouVersionCompleted<YouVersionJsonResult>>());
+        expect(
+          (passage as YouVersionCompleted<YouVersionJsonResult>)
+              .result
+              .data['id'],
+          'JHN.3.16',
+        );
+
+        final css = await host.bus
+            .dispatch<GetFontStylesheetIntent, YouVersionTextResult>(
+              const GetFontStylesheetIntent(1),
+            );
+        expect(css, isA<YouVersionCompleted<YouVersionTextResult>>());
+        expect(
+          (css as YouVersionCompleted<YouVersionTextResult>).result.text,
+          contains('@font-face'),
+        );
+      });
+    },
+  );
 }

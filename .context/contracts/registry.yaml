@@ -49,6 +49,7 @@ contracts:
       - packages/youversion_sdk/test/user_resources_test.dart
       - packages/youversion_sdk/test/media_search_metadata_test.dart
       - packages/youversion_sdk/test/client_composition_test.dart
+      - packages/youversion_sdk/test/live_api_smoke_test.dart
 
   - id: l3_youversion_mfe_contract
     authority:

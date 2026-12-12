@@ -128,28 +128,39 @@ final class YouVersionApiException implements Exception {
 
   static ({String? code, String? message}) _extractErrorPayload(String body) {
     final trimmed = body.trim();
-    if (trimmed.isEmpty) {
-      return (code: null, message: null);
-    }
+    if (trimmed.isEmpty) return (code: null, message: null);
     try {
       final decoded = jsonDecode(trimmed);
-      if (decoded is Map<Object?, Object?>) {
-        final rawMessage =
-            decoded['message'] ??
-            decoded['error_description'] ??
-            decoded['detail'] ??
-            decoded['error'];
-        final rawCode = decoded['code'] ?? decoded['error'];
-        final message = rawMessage?.toString().trim();
-        final code = rawCode?.toString().trim();
+      if (decoded is! Map<Object?, Object?>) {
+        return (code: null, message: trimmed);
+      }
+      final fault = decoded['fault'];
+      if (fault is Map<Object?, Object?>) {
+        final detail = fault['detail'];
+        final faultCode = detail is Map<Object?, Object?>
+            ? detail['errorcode']?.toString().trim()
+            : null;
+        final faultMsg = fault['faultstring']?.toString().trim();
         return (
-          code: code == null || code.isEmpty ? null : code,
-          message: message == null || message.isEmpty ? null : message,
+          code: _nonEmpty(faultCode),
+          message: _nonEmpty(faultMsg) ?? trimmed,
         );
       }
-      return (code: null, message: trimmed);
+      final msg =
+          decoded['message'] ??
+          decoded['error_description'] ??
+          decoded['detail'] ??
+          decoded['error'];
+      final code = decoded['code'] ?? decoded['error'];
+      return (
+        code: _nonEmpty(code?.toString().trim()),
+        message: _nonEmpty(msg?.toString().trim()),
+      );
     } on FormatException {
       return (code: null, message: trimmed);
     }
   }
+
+  static String? _nonEmpty(String? value) =>
+      value == null || value.isEmpty ? null : value;
 }
