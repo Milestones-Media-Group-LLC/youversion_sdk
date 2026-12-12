@@ -29,6 +29,16 @@ tasks:
     cmds:
       - dart format --output=none --set-exit-if-changed packages contracts tool
 
+  fmt:
+    desc: Check Dart formatting across packages, contracts, and tool
+    cmds:
+      - task: format:check
+
+  fmt:fix:
+    desc: Format all Dart files in packages, contracts, and tool
+    cmds:
+      - task: format
+
   lint:invariants:
     desc: Verify architectural isolation and workspace hygiene invariants
     cmds:
