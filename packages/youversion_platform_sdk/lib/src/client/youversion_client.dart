@@ -3,7 +3,7 @@ import 'package:http/http.dart' as http;
 import '../../core.dart';
 import '../services/services_registry.dart';
 
-/// L2 Composition Host unifying all 15 YouVersion L1 domain nano-services
+/// L2 Composition Host unifying all 16 YouVersion L1 domain nano-services
 /// over a shared [YouVersionTransport], [YouVersionServiceRegistry], and
 /// [YouVersionServiceBoundary].
 final class YouVersionClient {
@@ -17,6 +17,7 @@ final class YouVersionClient {
     http.Client? httpClient,
     YouVersionTransport? transport,
     YouVersionServiceBoundary? boundary,
+    AuthNanoService? auth,
     DataExchangeNanoService? dataExchange,
     AppsNanoService? apps,
     PermissionsNanoService? permissions,
@@ -36,6 +37,7 @@ final class YouVersionClient {
            transport ??
            HttpYouVersionTransport(config: config, httpClient: httpClient),
        boundary = boundary ?? YouVersionServiceBoundary() {
+    this.auth = auth ?? HttpAuthNanoService(this.transport);
     this.dataExchange =
         dataExchange ?? HttpDataExchangeNanoService(this.transport);
     this.apps = apps ?? HttpAppsNanoService(this.transport);
@@ -58,6 +60,7 @@ final class YouVersionClient {
         organizations ?? HttpOrganizationsNanoService(this.transport);
 
     registry = YouVersionServiceRegistry(<YouVersionNanoService>[
+      this.auth,
       this.dataExchange,
       this.apps,
       this.permissions,
@@ -135,9 +138,10 @@ final class YouVersionClient {
   /// Fault containment boundary for isolated service calls.
   final YouVersionServiceBoundary boundary;
 
-  /// Validated registry indexing all 15 L1 nano-services.
+  /// Validated registry indexing all 16 L1 nano-services.
   late final YouVersionServiceRegistry registry;
 
+  late final AuthNanoService auth;
   late final DataExchangeNanoService dataExchange;
   late final AppsNanoService apps;
   late final PermissionsNanoService permissions;

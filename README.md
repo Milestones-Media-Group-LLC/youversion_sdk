@@ -18,8 +18,8 @@ Pure-Dart **MFE / Nano-Service SDK** for the **YouVersion Platform REST API**, s
 │ L2 — Composition Host                                                      │
 │  • packages/youversion_platform_sdk    (YouVersionClient composition host) │
 ├────────────────────────────────────────────────────────────────────────────┤
-│ L1 — 15 Isolated Domain Nano-Services (zero sibling imports)               │
-│  • data_exchange · apps · permissions · bibles · audio_bibles              │
+│ L1 — 16 Isolated Domain Nano-Services (zero sibling imports)               │
+│  • auth · data_exchange · apps · permissions · bibles · audio_bibles       │
 │  • highlights · notes · search · verse_of_the_day · images                 │
 │  • videos · fonts · languages · licenses · organizations                   │
 ├────────────────────────────────────────────────────────────────────────────┤
@@ -29,11 +29,11 @@ Pure-Dart **MFE / Nano-Service SDK** for the **YouVersion Platform REST API**, s
 ```
 
 - **Pure Dart:** Depends only on `http` and `meta` (`youversion_platform_sdk`). Zero `package:flutter` or `dart:ui`.
-- **Standalone L1 Nano-Services:** Import a single domain (`package:youversion_platform_sdk/bibles.dart`) or the full host (`package:youversion_platform_sdk/youversion_platform_sdk.dart`).
+- **Standalone L1 Nano-Services:** Import a single domain (`package:youversion_platform_sdk/bibles.dart` or `auth.dart`) or the full host (`package:youversion_platform_sdk/youversion_platform_sdk.dart`).
 - **Injectable HTTP & Sandbox Switching:** Swap `http.Client` (e.g. `MockClient`) or toggle between `YouVersionClient.production(...)` (`https://api.youversion.com`) and `YouVersionClient.sandbox(...)` (`https://api-dev.youversion.com`).
 - **MFE Contract Bus Ready:** Use `youversion_contract` + `youversion_mfe_bridge` to expose YouVersion capabilities across isolated MFEs without leaking `package:http` into UI packages.
-- **Exhaustive Sealed Unions:** `YouVersionApiException` (10 typed exception leaves), `YouVersionOutcome<T>`, `YouVersionPageSize`, `DataExchangeApprovalResponse`, `DataExchangeCallbackResult`, and all L3 contract roots are Dart 3 `sealed` hierarchies with `final` leaves.
-- **Credential Hygiene:** `YouVersionClientConfig.toString()` exposes only boolean presence flags, and `YouVersionApiException` / `HttpYouVersionTransport` automatically redact sensitive query parameters (`app_key`, `x-yvp-app-key`, `token`, etc.).
+- **Exhaustive Sealed Unions:** `YouVersionApiException` (10 typed exception leaves), `YouVersionOutcome<T>`, `YouVersionPageSize`, `DataExchangeApprovalResponse`, `DataExchangeCallbackResult`, `YouVersionAuthCallbackResult`, `YouVersionIdTokenValidationResult`, and all L3 contract roots are Dart 3 `sealed` hierarchies with `final` leaves.
+- **Credential Hygiene & OIDC Safety:** `YouVersionClientConfig.toString()` and `YouVersionTokenResponse.toString()` expose only boolean presence flags, and `YouVersionApiException` / `HttpYouVersionTransport` automatically redact sensitive query parameters (`app_key`, `code`, `code_verifier`, `id_token`, `token`, etc.). Sign-In PKCE (`S256`) strictly enforces YouVersion's `<= 256` UTF-8 byte `state` cap, two-hop callback parsing, `id_token` JWKS verification (`yvp_id`), and `at+JWT` bearer-only separation (never store OAuth tokens in `localStorage`).
 
 ## Quick Start
 
@@ -119,25 +119,26 @@ Future<void> main() async {
 }
 ```
 
-## Endpoint Coverage (15 Resource Groups / 53 Endpoints)
+## Endpoint Coverage (16 Resource Groups / 58 Routes)
 
 | # | Resource Group | Library Entrypoint | Endpoints Covered |
 | --- | --- | --- | --- |
-| 1 | Data Exchange | `package:youversion_platform_sdk/data_exchange.dart` | `GET /data-exchange`, `POST /data-exchange`, `POST /data-exchange/token` |
-| 2 | Apps | `package:youversion_platform_sdk/apps.dart` | `GET /v1/apps/{app_id}` |
-| 3 | Permissions | `package:youversion_platform_sdk/permissions.dart` | `GET /v1/apps/{app_id}/permissions` |
-| 4 | Bibles | `package:youversion_platform_sdk/bibles.dart` | `GET /v1/bibles`, `/{bible_id}`, `/index`, `/passages/{passage_id}`, `/books`, `/books/{book_id}`, `/chapters`, `/chapters/{chapter_id}`, `/verses`, `/verses/{verse_id}` |
-| 5 | Audio Bibles | `package:youversion_platform_sdk/audio_bibles.dart` | `GET /v1/audio-bibles`, `/{audio_bible_id}`, `/index`, `/books`, `/books/{book_id}`, `/chapters`, `/chapters/{chapter_id}` |
-| 6 | Highlights | `package:youversion_platform_sdk/highlights.dart` | `GET /v1/highlights`, `POST /v1/highlights`, `DELETE /v1/highlights/{passage_id}` |
-| 7 | Notes | `package:youversion_platform_sdk/notes.dart` | `GET /v1/notes`, `POST /v1/notes`, `GET /v1/notes/{note_id}`, `PATCH /v1/notes/{note_id}`, `DELETE /v1/notes/{note_id}` |
-| 8 | Search | `package:youversion_platform_sdk/search.dart` | `GET /v1/search-queries`, `search-verses`, `search-topics`, `search-images`, `search-videos`, `search-unified` |
-| 9 | Verse of the Day | `package:youversion_platform_sdk/verse_of_the_day.dart` | `GET /v1/verse-of-the-days`, `GET /v1/verse-of-the-days/{day}` |
-| 10 | Images | `package:youversion_platform_sdk/images.dart` | `GET /v1/images`, `GET /v1/images/{image_id}` |
-| 11 | Videos | `package:youversion_platform_sdk/videos.dart` | `GET /v1/videos`, `GET /v1/videos/{video_id}` |
-| 12 | Fonts | `package:youversion_platform_sdk/fonts.dart` | `GET /v1/fonts`, `GET /v1/fonts/{font_id}`, `GET /v1/fonts/{font_id}/stylesheet` |
-| 13 | Languages | `package:youversion_platform_sdk/languages.dart` | `GET /v1/languages`, `GET /v1/languages/{language_id}` |
-| 14 | Licenses | `package:youversion_platform_sdk/licenses.dart` | `GET /v1/licenses` |
-| 15 | Organizations | `package:youversion_platform_sdk/organizations.dart` | `GET /v1/organizations`, `/{organization_id}`, `/bibles`, `/playlists`, `/playlists/{playlist_id}` |
+| 1 | Auth (Sign-In OIDC/PKCE) | `package:youversion_platform_sdk/auth.dart` | `GET /auth/authorize`, `GET /auth/callback`, `POST /auth/token`, `GET /.well-known/openid-configuration`, `GET /.well-known/jwks.json` |
+| 2 | Data Exchange | `package:youversion_platform_sdk/data_exchange.dart` | `GET /data-exchange`, `POST /data-exchange`, `POST /data-exchange/token` |
+| 3 | Apps | `package:youversion_platform_sdk/apps.dart` | `GET /v1/apps/{app_id}` |
+| 4 | Permissions | `package:youversion_platform_sdk/permissions.dart` | `GET /v1/apps/{app_id}/permissions` |
+| 5 | Bibles | `package:youversion_platform_sdk/bibles.dart` | `GET /v1/bibles`, `/{bible_id}`, `/index`, `/passages/{passage_id}`, `/books`, `/books/{book_id}`, `/chapters`, `/chapters/{chapter_id}`, `/verses`, `/verses/{verse_id}` |
+| 6 | Audio Bibles | `package:youversion_platform_sdk/audio_bibles.dart` | `GET /v1/audio-bibles`, `/{audio_bible_id}`, `/index`, `/books`, `/books/{book_id}`, `/chapters`, `/chapters/{chapter_id}` |
+| 7 | Highlights | `package:youversion_platform_sdk/highlights.dart` | `GET /v1/highlights`, `POST /v1/highlights`, `DELETE /v1/highlights/{passage_id}` |
+| 8 | Notes | `package:youversion_platform_sdk/notes.dart` | `GET /v1/notes`, `POST /v1/notes`, `GET /v1/notes/{note_id}`, `PATCH /v1/notes/{note_id}`, `DELETE /v1/notes/{note_id}` |
+| 9 | Search | `package:youversion_platform_sdk/search.dart` | `GET /v1/search-queries`, `search-verses`, `search-topics`, `search-images`, `search-videos`, `search-unified` |
+| 10 | Verse of the Day | `package:youversion_platform_sdk/verse_of_the_day.dart` | `GET /v1/verse-of-the-days`, `GET /v1/verse-of-the-days/{day}` |
+| 11 | Images | `package:youversion_platform_sdk/images.dart` | `GET /v1/images`, `GET /v1/images/{image_id}` |
+| 12 | Videos | `package:youversion_platform_sdk/videos.dart` | `GET /v1/videos`, `GET /v1/videos/{video_id}` |
+| 13 | Fonts | `package:youversion_platform_sdk/fonts.dart` | `GET /v1/fonts`, `GET /v1/fonts/{font_id}`, `GET /v1/fonts/{font_id}/stylesheet` |
+| 14 | Languages | `package:youversion_platform_sdk/languages.dart` | `GET /v1/languages`, `GET /v1/languages/{language_id}` |
+| 15 | Licenses | `package:youversion_platform_sdk/licenses.dart` | `GET /v1/licenses` |
+| 16 | Organizations | `package:youversion_platform_sdk/organizations.dart` | `GET /v1/organizations`, `/{organization_id}`, `/bibles`, `/playlists`, `/playlists/{playlist_id}` |
 
 ### Testing Fakes & Fixtures (`package:youversion_platform_sdk/testing.dart`)
 

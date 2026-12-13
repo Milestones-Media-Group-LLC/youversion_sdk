@@ -3,6 +3,7 @@ import 'package:http/testing.dart';
 
 import '../../core.dart';
 import '../client/youversion_client.dart';
+import 'fake_auth_service.dart';
 import 'fake_discovery_services.dart';
 import 'fake_scripture_services.dart';
 import 'fake_service_controller.dart';
@@ -10,11 +11,12 @@ import 'fake_user_services.dart';
 import 'youversion_fixtures.dart';
 
 /// Pre-wired [YouVersionClient] harness combining stateful in-memory fakes for
-/// all 15 L1 nano-services with a shared [FakeYouVersionController].
+/// all 16 L1 nano-services with a shared [FakeYouVersionController].
 final class FakeYouVersionClient {
   FakeYouVersionClient._({
     required this.controller,
     required this.client,
+    required this.auth,
     required this.dataExchange,
     required this.apps,
     required this.permissions,
@@ -41,6 +43,7 @@ final class FakeYouVersionClient {
     YouVersionServiceBoundary? boundary,
   }) {
     final controller = FakeYouVersionController();
+    final auth = FakeAuthNanoService(controller, defaultClientId: appKey);
     final dataExchange = FakeDataExchangeNanoService(controller);
     final apps = FakeAppsNanoService(controller);
     final permissions = FakePermissionsNanoService(controller);
@@ -70,6 +73,7 @@ final class FakeYouVersionClient {
         ),
       ),
       boundary: boundary,
+      auth: auth,
       dataExchange: dataExchange,
       apps: apps,
       permissions: permissions,
@@ -90,6 +94,7 @@ final class FakeYouVersionClient {
     return FakeYouVersionClient._(
       controller: controller,
       client: client,
+      auth: auth,
       dataExchange: dataExchange,
       apps: apps,
       permissions: permissions,
@@ -111,9 +116,10 @@ final class FakeYouVersionClient {
   /// Call recorder and fault injection controller.
   final FakeYouVersionController controller;
 
-  /// Ready-to-inject L2 [YouVersionClient] backed by all 15 fakes.
+  /// Ready-to-inject L2 [YouVersionClient] backed by all 16 fakes.
   final YouVersionClient client;
 
+  final FakeAuthNanoService auth;
   final FakeDataExchangeNanoService dataExchange;
   final FakeAppsNanoService apps;
   final FakePermissionsNanoService permissions;

@@ -274,14 +274,19 @@ sealed class YouVersionApiException implements Exception {
     'token',
     'access_token',
     'refresh_token',
+    'id_token',
+    'code',
+    'code_verifier',
     'authorization',
     'key',
     'secret',
+    'client_secret',
   };
 
   static final RegExp _sensitiveQueryRegex = RegExp(
     r'([?&](?:app_key|x-yvp-app-key|api_key|apikey|token|access_token|'
-    r'refresh_token|authorization|key|secret)=)[^&\s)'
+    r'refresh_token|id_token|code_verifier|code|authorization|key|'
+    r'client_secret|secret)=)[^&\s)'
     "'"
     r'"]+',
     caseSensitive: false,

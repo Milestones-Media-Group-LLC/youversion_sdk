@@ -9,6 +9,7 @@ nodes:
       - contracts/youversion_contract/README.md
       - contracts/youversion_contract/CHANGELOG.md
       - contracts/youversion_contract/lib/youversion_contract.dart
+      - contracts/youversion_contract/lib/src/auth_intents.dart
       - contracts/youversion_contract/lib/src/scripture_intents.dart
       - contracts/youversion_contract/lib/src/user_intents.dart
       - contracts/youversion_contract/lib/src/discovery_intents.dart
@@ -41,6 +42,11 @@ nodes:
       - packages/youversion_platform_sdk/lib/src/core/video_models.dart
       - packages/youversion_platform_sdk/lib/src/services/services_registry.dart
       - packages/youversion_platform_sdk/lib/src/client/youversion_client.dart
+      - packages/youversion_platform_sdk/lib/auth.dart
+      - packages/youversion_platform_sdk/lib/src/services/auth/pkce.dart
+      - packages/youversion_platform_sdk/lib/src/services/auth/auth_models.dart
+      - packages/youversion_platform_sdk/lib/src/services/auth/auth_oidc_models.dart
+      - packages/youversion_platform_sdk/lib/src/services/auth/auth_service.dart
       - packages/youversion_platform_sdk/lib/data_exchange.dart
       - packages/youversion_platform_sdk/lib/src/services/data_exchange/data_exchange_models.dart
       - packages/youversion_platform_sdk/lib/src/services/data_exchange/data_exchange_service.dart
@@ -89,6 +95,7 @@ nodes:
       - packages/youversion_platform_sdk/lib/testing.dart
       - packages/youversion_platform_sdk/lib/src/testing/fake_service_controller.dart
       - packages/youversion_platform_sdk/lib/src/testing/youversion_fixtures.dart
+      - packages/youversion_platform_sdk/lib/src/testing/fake_auth_service.dart
       - packages/youversion_platform_sdk/lib/src/testing/fake_scripture_services.dart
       - packages/youversion_platform_sdk/lib/src/testing/fake_user_services.dart
       - packages/youversion_platform_sdk/lib/src/testing/fake_discovery_services.dart
@@ -97,6 +104,7 @@ nodes:
     related: [youversion_mfe_bridge, tooling_and_ci]
     tests:
       - packages/youversion_platform_sdk/test/core_test.dart
+      - packages/youversion_platform_sdk/test/auth_test.dart
       - packages/youversion_platform_sdk/test/bibles_and_audio_bibles_test.dart
       - packages/youversion_platform_sdk/test/user_resources_test.dart
       - packages/youversion_platform_sdk/test/media_search_metadata_test.dart
@@ -116,6 +124,7 @@ nodes:
       - packages/youversion_mfe_bridge/lib/src/service_scope.dart
       - packages/youversion_mfe_bridge/lib/src/youversion_mfe_host.dart
       - packages/youversion_mfe_bridge/lib/src/handlers/handler_support.dart
+      - packages/youversion_mfe_bridge/lib/src/handlers/auth_handlers.dart
       - packages/youversion_mfe_bridge/lib/src/handlers/scripture_handlers.dart
       - packages/youversion_mfe_bridge/lib/src/handlers/user_handlers.dart
       - packages/youversion_mfe_bridge/lib/src/handlers/discovery_handlers.dart

@@ -21,7 +21,8 @@ _SdkParityDiff _diffSdkParity(
     }
   }
   final sdkCanonical = <String, String>{
-    for (final ep in sdkEndpoints) _canonicalRoute(ep): ep,
+    for (final ep in sdkEndpoints.where(_isOpenApiTrackedRoute))
+      _canonicalRoute(ep): ep,
   };
   final missing = <String>[
     for (final entry in upstreamCanonical.entries)
@@ -32,6 +33,12 @@ _SdkParityDiff _diffSdkParity(
       if (!upstreamCanonical.containsKey(entry.key)) entry.value,
   ]..sort();
   return _SdkParityDiff(missingInSdk: missing, extraInSdk: extra);
+}
+
+bool _isOpenApiTrackedRoute(String route) {
+  final parts = route.trim().split(RegExp(r'\s+'));
+  final path = parts.length > 1 ? parts[1] : parts[0];
+  return !path.startsWith('/auth/') && !path.startsWith('/.well-known/');
 }
 
 String _canonicalRoute(String route) => route.replaceAll('_path}', '}').trim();
