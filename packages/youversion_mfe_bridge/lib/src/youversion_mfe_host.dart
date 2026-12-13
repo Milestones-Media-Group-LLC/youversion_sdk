@@ -1,13 +1,14 @@
 import 'package:youversion_contract/youversion_contract.dart';
 import 'package:youversion_platform_sdk/youversion_platform_sdk.dart';
 
+import 'handlers/auth_handlers.dart';
 import 'handlers/discovery_handlers.dart';
 import 'handlers/handler_support.dart';
 import 'handlers/scripture_handlers.dart';
 import 'handlers/user_handlers.dart';
 import 'service_scope.dart';
 
-/// Headless L3 MFE bridge wiring a [YouVersionClient] and all 15 L1
+/// Headless L3 MFE bridge wiring a [YouVersionClient] and all 16 L1
 /// nano-services into a [YouVersionServiceScope] and [YouVersionIntentBus].
 final class YouVersionMfeHost {
   YouVersionMfeHost._({
@@ -17,7 +18,7 @@ final class YouVersionMfeHost {
     required bool ownsBus,
   }) : _ownsBus = ownsBus;
 
-  /// Starts a [YouVersionMfeHost], registering [client] and all 15 L1
+  /// Starts a [YouVersionMfeHost], registering [client] and all 16 L1
   /// nano-services in [scope] and binding contract intent handlers on [bus].
   factory YouVersionMfeHost.start({
     required YouVersionClient client,
@@ -62,6 +63,7 @@ final class YouVersionMfeHost {
     scope.registerSingleton<YouVersionIntentBus>(bus);
     scope.registerSingleton<YouVersionServiceRegistry>(client.registry);
     scope.registerSingleton<YouVersionServiceBoundary>(client.boundary);
+    scope.registerSingleton<AuthNanoService>(client.auth);
     scope.registerSingleton<DataExchangeNanoService>(client.dataExchange);
     scope.registerSingleton<AppsNanoService>(client.apps);
     scope.registerSingleton<PermissionsNanoService>(client.permissions);
@@ -82,6 +84,7 @@ final class YouVersionMfeHost {
   void _bindHandlers() {
     final ctx = MfeHandlerContext(client: client, bus: bus);
     _subscriptions.addAll(<YouVersionIntentSubscription>[
+      ...registerAuthHandlers(ctx),
       ...registerScriptureHandlers(ctx),
       ...registerUserHandlers(ctx),
       ...registerDiscoveryHandlers(ctx),

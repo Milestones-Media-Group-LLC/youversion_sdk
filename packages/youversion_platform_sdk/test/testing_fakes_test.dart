@@ -5,16 +5,16 @@ import 'package:youversion_platform_sdk/youversion_platform_sdk.dart';
 void main() {
   group('FakeYouVersionClient & YouVersionFixtures', () {
     test(
-      'registers all 15 descriptors / 53 routes and exercises every domain',
+      'registers all 16 descriptors / 58 routes and exercises every domain',
       () async {
         final fake = FakeYouVersionClient.seeded();
         final client = fake.client;
 
-        expect(client.registry.descriptors, hasLength(15));
+        expect(client.registry.descriptors, hasLength(16));
         final routes = <String>{
           for (final desc in client.registry.descriptors) ...desc.endpoints,
         };
-        expect(routes, hasLength(53));
+        expect(routes, hasLength(58));
 
         // Bibles + multi-page YouVersionPaginator
         final allBibles = await YouVersionPaginator.collectAll<Bible>(
@@ -150,7 +150,47 @@ void main() {
           'Gospel Essentials',
         );
 
-        // DataExchange, Apps, Permissions
+        // Auth Sign-In OIDC/PKCE, DataExchange, Apps, Permissions
+        final authUri = client.auth.buildAuthorizeUri(
+          YouVersionAuthorizeRequest(
+            redirectUri: Uri.parse('https://app.example.com/cb'),
+            state: 'fake-state',
+            nonce: YouVersionAuthFixtures.sampleNonce,
+            codeChallenge: 'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM',
+          ),
+        );
+        expect(authUri.path, '/auth/authorize');
+        expect(
+          client.auth.buildCallbackReplayUri(state: 'fake-state').path,
+          '/auth/callback',
+        );
+        expect(
+          client.auth.parseCallbackUri(
+            Uri.parse('https://app.example.com/cb?state=fake-state'),
+            expectedState: 'fake-state',
+          ),
+          isA<YouVersionAuthStateCallback>(),
+        );
+        expect(
+          (await client.auth.exchangeAuthorizationCode(
+            code: 'fake-code',
+            redirectUri: Uri.parse('https://app.example.com/cb'),
+            codeVerifier: 'dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk',
+          )).accessToken,
+          'fake_access_token_sample',
+        );
+        expect(
+          (await client.auth.refreshToken(
+            refreshToken: 'fake_refresh_token_sample',
+          )).accessToken,
+          'fake_refreshed_access_token',
+        );
+        expect(
+          (await client.auth.getOidcConfiguration()).issuer,
+          YouVersionIdTokenClaims.defaultIssuer,
+        );
+        expect((await client.auth.getJwks()).keys, hasLength(1));
+
         expect(
           (await client.dataExchange.createToken(
             requestedPermissions: const ['notes'],

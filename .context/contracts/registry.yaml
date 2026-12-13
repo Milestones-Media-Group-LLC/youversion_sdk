@@ -27,6 +27,7 @@ contracts:
       - packages/youversion_platform_sdk/lib/youversion_platform_sdk.dart
     implementation:
       - packages/youversion_platform_sdk/lib/src/services/services_registry.dart
+      - packages/youversion_platform_sdk/lib/auth.dart
       - packages/youversion_platform_sdk/lib/data_exchange.dart
       - packages/youversion_platform_sdk/lib/apps.dart
       - packages/youversion_platform_sdk/lib/permissions.dart
@@ -47,6 +48,7 @@ contracts:
       - packages/youversion_platform_sdk/lib/testing.dart
       - packages/youversion_mfe_bridge/lib/src/youversion_mfe_host.dart
     verification:
+      - packages/youversion_platform_sdk/test/auth_test.dart
       - packages/youversion_platform_sdk/test/bibles_and_audio_bibles_test.dart
       - packages/youversion_platform_sdk/test/user_resources_test.dart
       - packages/youversion_platform_sdk/test/media_search_metadata_test.dart
@@ -57,6 +59,7 @@ contracts:
   - id: l3_youversion_mfe_contract
     authority:
       - contracts/youversion_contract/lib/youversion_contract.dart
+      - contracts/youversion_contract/lib/src/auth_intents.dart
       - contracts/youversion_contract/lib/src/scripture_intents.dart
       - contracts/youversion_contract/lib/src/user_intents.dart
       - contracts/youversion_contract/lib/src/discovery_intents.dart
@@ -66,6 +69,7 @@ contracts:
       - packages/youversion_mfe_bridge/lib/src/service_scope.dart
       - packages/youversion_mfe_bridge/lib/src/youversion_mfe_host.dart
       - packages/youversion_mfe_bridge/lib/src/handlers/handler_support.dart
+      - packages/youversion_mfe_bridge/lib/src/handlers/auth_handlers.dart
       - packages/youversion_mfe_bridge/lib/src/handlers/scripture_handlers.dart
       - packages/youversion_mfe_bridge/lib/src/handlers/user_handlers.dart
       - packages/youversion_mfe_bridge/lib/src/handlers/discovery_handlers.dart

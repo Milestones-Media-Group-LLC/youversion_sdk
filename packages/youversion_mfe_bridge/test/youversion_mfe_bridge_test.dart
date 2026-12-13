@@ -51,7 +51,7 @@ void main() {
 
   group('YouVersionMfeHost', () {
     test(
-      'registers all 15 services, dispatches intents, emits mutation & fault events',
+      'registers all 16 services, dispatches intents, emits mutation & fault events',
       () async {
         var failNoteGet = false;
 
@@ -59,6 +59,31 @@ void main() {
           appKey: 'mfe-app-key',
           bearerToken: 'user-jwt',
           httpClient: MockClient((request) async {
+            if (request.method == 'GET' &&
+                request.url.path == '/.well-known/openid-configuration') {
+              return http.Response(
+                jsonEncode(YouVersionAuthFixtures.oidcConfiguration.toJson()),
+                200,
+              );
+            }
+            if (request.method == 'GET' &&
+                request.url.path == '/.well-known/jwks.json') {
+              return http.Response(
+                jsonEncode(YouVersionAuthFixtures.jwks.toJson()),
+                200,
+              );
+            }
+            if (request.method == 'POST' && request.url.path == '/auth/token') {
+              final form = Uri.splitQueryString(request.body);
+              return http.Response(
+                jsonEncode(
+                  form['grant_type'] == 'refresh_token'
+                      ? YouVersionAuthFixtures.refreshedTokenResponse.toJson()
+                      : YouVersionAuthFixtures.tokenResponse.toJson(),
+                ),
+                200,
+              );
+            }
             if (request.method == 'GET' &&
                 request.url.path == '/v1/bibles/3034') {
               return http.Response(
@@ -106,6 +131,7 @@ void main() {
         );
 
         expect(host.scope.get<YouVersionClient>(), same(client));
+        expect(host.scope.get<AuthNanoService>(), same(client.auth));
         expect(host.scope.get<BiblesNanoService>(), same(client.bibles));
         expect(host.scope.get<NotesNanoService>(), same(client.notes));
         expect(
@@ -121,6 +147,43 @@ void main() {
         final fSub = host.bus.on<YouVersionServiceFaultEvent>().listen(
           faults.add,
         );
+
+        final oidcRes = await host.bus
+            .dispatch<GetOidcConfigurationIntent, YouVersionJsonResult>(
+              const GetOidcConfigurationIntent(),
+            );
+        expect(oidcRes, isA<YouVersionCompleted<YouVersionJsonResult>>());
+        expect(
+          (oidcRes as YouVersionCompleted<YouVersionJsonResult>)
+              .result
+              .data['issuer'],
+          YouVersionIdTokenClaims.defaultIssuer,
+        );
+
+        final jwksRes = await host.bus
+            .dispatch<GetJwksIntent, YouVersionJsonResult>(
+              const GetJwksIntent(),
+            );
+        expect(jwksRes, isA<YouVersionCompleted<YouVersionJsonResult>>());
+
+        final exRes = await host.bus
+            .dispatch<ExchangeAuthCodeIntent, YouVersionJsonResult>(
+              const ExchangeAuthCodeIntent(
+                code: 'auth-code-1',
+                redirectUri: 'https://app.example.com/cb',
+                codeVerifier: 'dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk',
+              ),
+            );
+        expect(exRes, isA<YouVersionCompleted<YouVersionJsonResult>>());
+
+        final rfRes = await host.bus
+            .dispatch<RefreshAuthTokenIntent, YouVersionJsonResult>(
+              const RefreshAuthTokenIntent(
+                refreshToken: 'fake_refresh_token_sample',
+                scopes: <String>['openid'],
+              ),
+            );
+        expect(rfRes, isA<YouVersionCompleted<YouVersionJsonResult>>());
 
         final bibleRes = await host.bus
             .dispatch<GetBibleIntent, YouVersionJsonResult>(
@@ -166,9 +229,16 @@ void main() {
         expect(faulted.code, 'note_not_found');
 
         await Future<void>.delayed(Duration.zero);
-        expect(mutations, hasLength(1));
-        expect(mutations.single.resourceType, 'note');
-        expect(mutations.single.resourceId, 'note-99');
+        expect(mutations, hasLength(3));
+        expect(
+          mutations.map((m) => '${m.resourceType}:${m.operation}'),
+          const <String>[
+            'auth_token:exchange',
+            'auth_token:refresh',
+            'note:create',
+          ],
+        );
+        expect(mutations.last.resourceId, 'note-99');
         expect(faults, hasLength(1));
         expect(faults.single.serviceId, 'youversion.service.notes');
         expect(faults.single.statusCode, 404);

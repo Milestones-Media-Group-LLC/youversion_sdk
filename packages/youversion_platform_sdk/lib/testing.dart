@@ -2,6 +2,7 @@
 /// testing applications and MFEs built on `youversion_platform_sdk`.
 library;
 
+export 'src/testing/fake_auth_service.dart';
 export 'src/testing/fake_discovery_services.dart';
 export 'src/testing/fake_scripture_services.dart';
 export 'src/testing/fake_service_controller.dart';

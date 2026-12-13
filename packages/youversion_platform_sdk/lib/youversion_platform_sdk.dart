@@ -5,6 +5,7 @@ library;
 
 export 'apps.dart';
 export 'audio_bibles.dart';
+export 'auth.dart';
 export 'bibles.dart';
 export 'core.dart';
 export 'data_exchange.dart';

@@ -36,7 +36,7 @@ final class _FailureRule {
 }
 
 /// Shared call recorder, deterministic paginator, and fault-injection controller
-/// backing all 15 in-memory L1 fake services.
+/// backing all 16 in-memory L1 fake services.
 final class FakeYouVersionController {
   final List<RecordedServiceCall> _calls = <RecordedServiceCall>[];
   Exception? _nextFailure;

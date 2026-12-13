@@ -3,7 +3,7 @@
 > [!IMPORTANT]
 > **Unofficial Package Notice:** `youversion_mfe_bridge` is an independent, unofficial pure-Dart bridge package developed and maintained by Milestones Media Group LLC. It is **not** affiliated with, endorsed by, sponsored by, or officially supported by YouVersion or Life.Church. "YouVersion" is a trademark of Life.Church.
 
-Headless L3 bridge connecting `youversion_platform_sdk` (`YouVersionClient` and all 15 L1 nano-services) onto the `youversion_contract` intent/event bus with hierarchical LIFO dependency-injection scoping (`YouVersionServiceScope`).
+Headless L3 bridge connecting `youversion_platform_sdk` (`YouVersionClient` and all 16 L1 nano-services) onto the `youversion_contract` intent/event bus with hierarchical LIFO dependency-injection scoping (`YouVersionServiceScope`).
 
 ## Installation
 

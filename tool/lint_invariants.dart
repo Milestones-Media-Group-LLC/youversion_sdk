@@ -125,6 +125,8 @@ void _checkSealedContracts(Directory root, List<String> out) {
     'YouVersionPageSize',
     'DataExchangeApprovalResponse',
     'DataExchangeCallbackResult',
+    'YouVersionAuthCallbackResult',
+    'YouVersionIdTokenValidationResult',
   }, out);
 }
 
