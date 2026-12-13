@@ -26,6 +26,7 @@ abstract interface class YouVersionTransport {
     String? bearerToken,
     String? acceptLanguage,
     bool includeAuthHeaders = true,
+    bool includeBearerToken = true,
   });
 
   /// Sends a `GET` request returning `null` on HTTP `204` or an empty body.
@@ -36,6 +37,7 @@ abstract interface class YouVersionTransport {
     String? bearerToken,
     String? acceptLanguage,
     bool includeAuthHeaders = true,
+    bool includeBearerToken = true,
   });
 
   /// Sends a `GET` request expecting a plain-text or CSS response body.
@@ -75,7 +77,7 @@ abstract interface class YouVersionTransport {
   });
 
   /// Sends an HTTP request with optional redirect suppression, returning the
-  /// raw [http.Response] for endpoints such as `/data-exchange`.
+  /// raw [http.Response] for endpoints such as `/data-exchange` or `/auth/token`.
   Future<http.Response> sendRaw({
     required String method,
     required String path,
@@ -85,6 +87,8 @@ abstract interface class YouVersionTransport {
     String? bearerToken,
     bool followRedirects = false,
     bool includeAppKeyHeader = false,
+    bool includeBearerToken = true,
+    Uri? uriOverride,
   });
 
   /// Closes the underlying [http.Client] if owned by this transport.

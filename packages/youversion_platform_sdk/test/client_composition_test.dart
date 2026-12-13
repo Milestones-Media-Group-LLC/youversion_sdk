@@ -5,7 +5,7 @@ import 'package:youversion_platform_sdk/youversion_platform_sdk.dart';
 
 void main() {
   group('YouVersionClient composition host', () {
-    test('registers all 15 resource groups and all 53 REST endpoints', () {
+    test('registers all 16 resource groups and all 58 routes', () {
       final client = YouVersionClient.sandbox(
         appKey: 'sandbox-key',
         httpClient: MockClient((_) async => http.Response('{}', 200)),
@@ -15,12 +15,14 @@ void main() {
         client.config.baseUri.toString(),
         'https://api-dev.youversion.com',
       );
-      expect(client.registry.descriptors, hasLength(15));
+      expect(client.registry.descriptors, hasLength(16));
 
       final endpoints = <String>{
         for (final desc in client.registry.descriptors) ...desc.endpoints,
       };
-      expect(endpoints, hasLength(53));
+      expect(endpoints, hasLength(58));
+      expect(endpoints, contains('POST /auth/token'));
+      expect(endpoints, contains('GET /.well-known/openid-configuration'));
       expect(endpoints, contains('POST /data-exchange/token'));
       expect(
         endpoints,

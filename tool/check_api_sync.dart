@@ -108,9 +108,11 @@ Future<void> _runOfflineCheck(
     exitCode = 2;
     return;
   }
+  final trackedCount = sdkEndpoints.where(_isOpenApiTrackedRoute).length;
   stdout.writeln(
     'OpenAPI lockfile offline parity verified '
-    '(${sdkEndpoints.length} endpoints synced).',
+    '($trackedCount OpenAPI endpoints synced; '
+    '${sdkEndpoints.length} total SDK routes).',
   );
 }
 
@@ -155,8 +157,10 @@ Future<void> _runOnlineDiff(
     exitCode = 2;
     return;
   }
+  final trackedCount = sdkEndpoints.where(_isOpenApiTrackedRoute).length;
   stdout.writeln(
     'Upstream YouVersion OpenAPI schema matches lockfile and SDK '
-    '(${sdkEndpoints.length} endpoints).',
+    '($trackedCount OpenAPI endpoints synced; '
+    '${sdkEndpoints.length} total SDK routes).',
   );
 }

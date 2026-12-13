@@ -57,6 +57,7 @@ final class HttpYouVersionTransport implements YouVersionTransport {
     String? bearerToken,
     String? acceptLanguage,
     bool includeAuthHeaders = true,
+    bool includeBearerToken = true,
   }) async {
     final decoded = await getJsonOrEmpty(
       path,
@@ -65,6 +66,7 @@ final class HttpYouVersionTransport implements YouVersionTransport {
       bearerToken: bearerToken,
       acceptLanguage: acceptLanguage,
       includeAuthHeaders: includeAuthHeaders,
+      includeBearerToken: includeBearerToken,
     );
     if (decoded != null) return decoded;
     throw YouVersionDecodingException(
@@ -86,6 +88,7 @@ final class HttpYouVersionTransport implements YouVersionTransport {
     String? bearerToken,
     String? acceptLanguage,
     bool includeAuthHeaders = true,
+    bool includeBearerToken = true,
   }) async {
     final (:uri, :response) = await _send(
       'GET',
@@ -95,6 +98,7 @@ final class HttpYouVersionTransport implements YouVersionTransport {
       bearerToken: bearerToken,
       acceptLanguage: acceptLanguage,
       includeAuthHeaders: includeAuthHeaders,
+      includeBearerToken: includeBearerToken,
     );
     if (response.statusCode == 204 || response.body.trim().isEmpty) return null;
     return _decodeJsonMap(response, method: 'GET', uri: uri);
@@ -202,6 +206,8 @@ final class HttpYouVersionTransport implements YouVersionTransport {
     String? bearerToken,
     bool followRedirects = false,
     bool includeAppKeyHeader = false,
+    bool includeBearerToken = true,
+    Uri? uriOverride,
   }) async {
     final (:uri, :response) = await _send(
       method,
@@ -211,6 +217,8 @@ final class HttpYouVersionTransport implements YouVersionTransport {
       headers: headers,
       bearerToken: bearerToken,
       includeAuthHeaders: includeAppKeyHeader,
+      includeBearerToken: includeBearerToken,
+      uriOverride: uriOverride,
       accept: null,
       followRedirects: followRedirects,
       throwOnError: false,
@@ -232,16 +240,19 @@ final class HttpYouVersionTransport implements YouVersionTransport {
     String? bearerToken,
     String? acceptLanguage,
     bool includeAuthHeaders = true,
+    bool includeBearerToken = true,
+    Uri? uriOverride,
     String? accept = 'application/json',
     bool followRedirects = true,
     bool throwOnError = true,
   }) async {
-    final uri = buildUri(path, queryParameters: queryParameters);
+    final uri = uriOverride ?? buildUri(path, queryParameters: queryParameters);
     final reqHeaders = await _buildHeaders(
       extra: headers,
       bearerToken: bearerToken,
       acceptLanguage: acceptLanguage,
       includeAuthHeaders: includeAuthHeaders,
+      includeBearerToken: includeBearerToken,
       includeContentType: body != null && body is! String,
       accept: accept,
     );
@@ -264,6 +275,7 @@ final class HttpYouVersionTransport implements YouVersionTransport {
     String? bearerToken,
     String? acceptLanguage,
     required bool includeAuthHeaders,
+    required bool includeBearerToken,
     required bool includeContentType,
     required String? accept,
   }) async {
@@ -278,14 +290,16 @@ final class HttpYouVersionTransport implements YouVersionTransport {
       _setIfNotBlank(result, 'x-yvp-app-key', config.appKey);
       _setIfNotBlank(result, 'x-yvp-app-id', config.appId);
     }
-    final resolvedBearer = await config.resolveBearerToken(
-      override: bearerToken,
-    );
-    if (resolvedBearer != null) {
-      result['authorization'] =
-          resolvedBearer.toLowerCase().startsWith('bearer ')
-          ? resolvedBearer
-          : 'Bearer $resolvedBearer';
+    if (includeBearerToken) {
+      final resolvedBearer = await config.resolveBearerToken(
+        override: bearerToken,
+      );
+      if (resolvedBearer != null) {
+        result['authorization'] =
+            resolvedBearer.toLowerCase().startsWith('bearer ')
+            ? resolvedBearer
+            : 'Bearer $resolvedBearer';
+      }
     }
     _setIfNotBlank(
       result,

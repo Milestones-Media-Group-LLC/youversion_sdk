@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:meta/meta.dart';
 
+part 'src/auth_intents.dart';
 part 'src/contract_bus.dart';
 part 'src/discovery_intents.dart';
 part 'src/scripture_intents.dart';

@@ -1,9 +1,10 @@
-/// Internal barrel re-exporting all 15 isolated L1 nano-service domains
+/// Internal barrel re-exporting all 16 isolated L1 nano-service domains
 /// for composition inside `YouVersionClient`.
 library;
 
 export '../../apps.dart';
 export '../../audio_bibles.dart';
+export '../../auth.dart';
 export '../../bibles.dart';
 export '../../data_exchange.dart';
 export '../../fonts.dart';

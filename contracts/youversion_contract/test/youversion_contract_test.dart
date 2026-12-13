@@ -45,8 +45,25 @@ void main() {
           GetAppIntent() => 'get_app',
           GetAppPermissionsIntent() => 'get_perms',
           CreateDataExchangeTokenIntent() => 'dx_token',
+          ExchangeAuthCodeIntent() => 'exchange_auth_code',
+          RefreshAuthTokenIntent() => 'refresh_auth_token',
+          GetOidcConfigurationIntent() => 'get_oidc_configuration',
+          GetJwksIntent() => 'get_jwks',
         };
         expect(label, 'bible:3034');
+
+        const secretVerifier = 'secret-pkce-verifier-value-for-redaction';
+        const secretRefresh = 'secret-refresh-token-value-for-redaction';
+        const ex = ExchangeAuthCodeIntent(
+          code: 'secret-auth-code',
+          redirectUri: 'https://app.example.com/cb',
+          codeVerifier: secretVerifier,
+        );
+        expect(ex.toString(), isNot(contains('secret-auth-code')));
+        expect(ex.toString(), isNot(contains(secretVerifier)));
+
+        const rf = RefreshAuthTokenIntent(refreshToken: secretRefresh);
+        expect(rf.toString(), isNot(contains(secretRefresh)));
       });
 
       test(
