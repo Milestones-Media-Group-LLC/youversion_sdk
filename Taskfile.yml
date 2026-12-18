@@ -59,6 +59,17 @@ tasks:
     cmds:
       - dart run tool/check_api_sync.dart
 
+  verify:context:
+    desc: Validate .context/ entrypoint and knowledge graph
+    cmds:
+      - |
+        set -eu
+        test -f .context/index.md
+        test -f .context/graph/knowledge_graph.yaml
+        if [ -x ../../bin/mono ]; then
+          (cd ../.. && ./bin/mono verify-context)
+        fi
+
   check:
     desc: Run full local verification gate (format:check, analyze, lint:invariants, api:sync:offline, test)
     cmds:
