@@ -1,0 +1,100 @@
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - integration
+      - main
+  push:
+    branches:
+      - integration
+      - main
+  merge_group:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  dart-checks:
+    name: Analyze, Invariants, Format & Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Enforce branch promotion policy
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_REF: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if [ "$BASE_REF" = "main" ]; then
+            if [ "$HEAD_REPO" != "$BASE_REPO" ]; then
+              echo "::error::External fork pull requests must target 'integration', not 'main'."
+              exit 1
+            fi
+            case "$HEAD_REF" in
+              integration|*/hotfix/*|*/promote/*) ;;
+              *)
+                echo "::error::Pull requests targeting 'main' must originate from 'integration', '*/hotfix/*', or '*/promote/*' (got '$HEAD_REF')."
+                exit 1
+                ;;
+            esac
+          elif [ "$BASE_REF" = "integration" ]; then
+            case "$HEAD_REF" in
+              main|master|integration)
+                echo "::error::Backmerging '$HEAD_REF' into 'integration' is prohibited; rebase instead."
+                exit 1
+                ;;
+            esac
+          fi
+          echo "PR promotion policy satisfied: '$HEAD_REPO:$HEAD_REF' -> '$BASE_REPO:$BASE_REF'."
+
+      - name: Setup Dart SDK
+        uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1
+        with:
+          sdk: stable
+
+      - name: Resolve workspace dependencies
+        run: dart pub get
+
+      - name: Verify formatting
+        run: dart run melos run format:check
+
+      - name: Run static analysis
+        run: dart analyze --fatal-infos
+
+      - name: Check architectural invariants
+        run: dart run tool/lint_invariants.dart
+
+      - name: Check OpenAPI lock parity (offline)
+        run: dart run tool/check_api_sync.dart --offline
+
+      - name: Run workspace unit tests
+        run: dart run melos run test
+
+      - name: Validate pub.dev dry-run
+        run: |
+          (cd contracts/youversion_contract && dart pub publish --dry-run)
+          (cd packages/youversion_platform_sdk && dart pub publish --dry-run)
+
+      - name: Verify VERSION parity
+        run: |
+          expected="$(tr -d '[:space:]' < VERSION)"
+          for manifest in pubspec.yaml contracts/*/pubspec.yaml packages/*/pubspec.yaml; do
+            actual="$(awk '/^version:[[:space:]]*/ { print $2; exit }' "$manifest" | tr -d "'\"")"
+            if [ "$actual" != "$expected" ]; then
+              echo "Version mismatch in $manifest: expected $expected, got $actual" >&2
+              exit 1
+            fi
+          done
+          echo "All manifest versions match VERSION ($expected)."
