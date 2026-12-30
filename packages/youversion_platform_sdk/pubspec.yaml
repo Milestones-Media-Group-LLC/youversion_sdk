@@ -3,6 +3,7 @@ description: Unofficial pure-Dart MFE/nano-service SDK for the YouVersion Platfo
 version: 0.1.0
 repository: https://github.com/Milestones-Media-Group-LLC/youversion_sdk
 issue_tracker: https://github.com/Milestones-Media-Group-LLC/youversion_sdk/issues
+homepage: https://milestones.media/technology
 topics:
   - youversion
   - bible

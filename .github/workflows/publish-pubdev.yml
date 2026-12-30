@@ -1,0 +1,143 @@
+name: Publish to pub.dev
+
+# Manual-only OIDC Trusted Publishing workflow for the unofficial YouVersion
+# Platform SDK package suite.
+# Live publishing is gated behind:
+#   1. dry_run: false
+#   2. confirm_publish: PUBLISH
+#   3. No `publish_to: none` in any selected package pubspec.yaml
+#   4. OSI license in place (no proprietary header in root LICENSE)
+#
+# Wave 1 must be published once locally (to register names under
+# publisher:milestones.media and enable GitHub OIDC Trusted Publishing) before
+# subsequent releases run automatically via this workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      wave:
+        description: "Package wave to validate or publish"
+        type: choice
+        required: true
+        default: wave1
+        options:
+          - wave1
+          - wave2
+      dry_run:
+        description: "Run `dart pub publish --dry-run` only (safe default)"
+        type: boolean
+        required: true
+        default: true
+      confirm_publish:
+        description: "Type PUBLISH to authorize a live pub.dev release"
+        type: string
+        required: false
+        default: ""
+
+concurrency:
+  group: publish-pubdev-${{ inputs.wave }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Publish (${{ inputs.wave }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      WAVE: ${{ inputs.wave }}
+      DRY_RUN: ${{ inputs.dry_run }}
+      CONFIRM_PUBLISH: ${{ inputs.confirm_publish }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Dart SDK
+        uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1
+        with:
+          sdk: stable
+
+      - name: Resolve workspace dependencies
+        run: dart pub get
+
+      - name: Verify formatting
+        run: dart run melos run format:check
+
+      - name: Run static analysis
+        run: dart analyze --fatal-infos
+
+      - name: Check architectural invariants
+        run: dart run tool/lint_invariants.dart
+
+      - name: Check OpenAPI lock parity (offline)
+        run: dart run tool/check_api_sync.dart --offline
+
+      - name: Run workspace unit tests
+        run: dart run melos run test
+
+      - name: Resolve wave packages and verify release gates
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$WAVE" in
+            wave1)
+              PKGS=(
+                contracts/youversion_contract
+                packages/youversion_platform_sdk
+              )
+              ;;
+            wave2)
+              PKGS=(packages/youversion_mfe_bridge)
+              ;;
+            *)
+              echo "Unknown wave: $WAVE" >&2
+              exit 64
+              ;;
+          esac
+
+          echo "PACKAGES=${PKGS[*]}" >> "$GITHUB_ENV"
+
+          expected="$(tr -d '[:space:]' < VERSION)"
+          for manifest in pubspec.yaml contracts/*/pubspec.yaml packages/*/pubspec.yaml; do
+            actual="$(awk '/^version:[[:space:]]*/ { print $2; exit }' "$manifest" | tr -d "'\"")"
+            if [[ "$actual" != "$expected" ]]; then
+              echo "Version mismatch in $manifest: expected $expected, got $actual" >&2
+              exit 1
+            fi
+          done
+
+          if [[ "$DRY_RUN" != "true" ]]; then
+            if [[ "$CONFIRM_PUBLISH" != "PUBLISH" ]]; then
+              echo "Refusing live publish: set confirm_publish=PUBLISH." >&2
+              exit 1
+            fi
+            if grep -qiE "all rights reserved|proprietary" LICENSE; then
+              echo "Refusing live publish: root LICENSE is still proprietary." >&2
+              exit 1
+            fi
+            for pkg in "${PKGS[@]}"; do
+              if grep -qE '^publish_to:\s*["'\'']?none' "$pkg/pubspec.yaml"; then
+                echo "Refusing live publish: $pkg/pubspec.yaml still sets publish_to: none." >&2
+                exit 1
+              fi
+            done
+          fi
+
+      - name: Publish wave packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          read -r -a PKGS <<< "$PACKAGES"
+          for pkg in "${PKGS[@]}"; do
+            echo "::group::$pkg"
+            if [[ "$DRY_RUN" == "true" ]]; then
+              (cd "$pkg" && dart pub publish --dry-run)
+            else
+              (cd "$pkg" && dart pub publish --force)
+            fi
+            echo "::endgroup::"
+          done
